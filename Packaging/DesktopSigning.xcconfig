@@ -1,0 +1,5 @@
+CODE_SIGN_IDENTITY = -
+CODE_SIGN_STYLE = Manual
+
+// Set distribution signing values in the ignored override when archiving locally.
+#include? "DesktopSigning.local.xcconfig"

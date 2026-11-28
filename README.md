@@ -2,6 +2,13 @@
 
 Palawan draws a seeded Philippine limestone coast behind the desktop icons on macOS 13 and later. The desktop app, PNG exporter and MP4 encoder run locally using Metal and Apple frameworks. All scenery assets ship with the build.
 
+## Quick start
+
+Download the notarized builds from the [latest GitHub release](https://github.com/fellowgeek/palawan/releases/latest).
+
+- For the **desktop wallpaper**, unzip `Palawan-Desktop.zip`, move `Palawan.app` to Applications, and open it. Use the sun icon in the menu bar to change the coast or save an image. The v1.0 desktop download requires macOS 14 or later.
+- For the **command-line exporter** on macOS 13 or later, mount `Palawan-CLI.dmg` and copy the entire `Palawan CLI` folder to a writable location. In Terminal, change to that folder and run `./palawan-cli --image coast.png --seed 7210`.
+
 ## Gallery
 
 The CLI and the desktop wallpaper use the same Metal renderer. These stills and the loop were exported with `palawan-cli` at High quality.
