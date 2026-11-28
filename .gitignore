@@ -1,0 +1,46 @@
+# Builds and packaged releases
+.build/
+/build/
+/dist/
+DerivedData/
+*.app/
+*.dSYM/
+*.xcarchive/
+*.ipa
+*.dmg
+/Palawan*.zip
+
+# Local tools, preferences and working files
+/AGENTS.md
+.DS_Store
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+.vscode/
+.mcp_memory/
+memory
+__pycache__/
+*.sync-conflict-*
+/sample/
+
+# Generated exports
+/Palawan-[0-9]*.png
+/Palawan-[0-9]*.mp4
+.palawan-*.png
+.palawan-*.mp4
+
+# Local credentials and Apple signing material
+.env
+.env.*
+*.local.xcconfig
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.pfx
+*.p8
+*.pem
+*.key
+*.cer
+*.crt
+*.certSigningRequest
+*.keychain*

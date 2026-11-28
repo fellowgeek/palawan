@@ -1,0 +1,70 @@
+# Palawan
+
+Palawan draws a seeded Philippine limestone coast behind the desktop icons on macOS 13 and later. The desktop app, PNG exporter and MP4 encoder run locally using Metal and Apple frameworks. All scenery assets ship with the build.
+
+## Gallery
+
+The CLI and the desktop wallpaper use the same Metal renderer. These stills and the loop were exported with `palawan-cli` at High quality.
+
+![Clear shallows meet a sandy beach beneath two steep limestone towers dotted with trees.](docs/showcase/karst-lagoon.jpg)
+
+**Karst lagoon** · Seed `1334722989969336370` at 0 seconds.
+
+| Archipelago | Beach cove | Limestone passage |
+| --- | --- | --- |
+| ![An elevated view across turquoise reef shelves and tree-topped limestone islands.](docs/showcase/archipelago.jpg) | ![A curving strip of sand on the right borders clear water and a freestanding limestone tower.](docs/showcase/beach-cove.jpg) | ![A shaded central stack and a steep cliff enclose a narrow channel of rippled water.](docs/showcase/limestone-passage.jpg) |
+| Seed `8316` at 32 seconds | Seed `7210` at 32 seconds | Seed `1337` at 18 seconds |
+
+[Watch the 12-second beach cove loop (MP4)](docs/showcase/beach-cove-loop.mp4)
+
+![A wide beach leads past palms and fluted cliffs toward a lone limestone stack in the sea.](docs/showcase/cove-panorama.jpg)
+
+**Cove panorama** · Seed `346` at 1,350 seconds · 20:9.
+
+| Reef channel | Limestone at water level |
+| --- | --- |
+| ![Blue water opens between two steep islands above a pale turquoise reef shelf.](docs/showcase/reef-channel.jpg) | ![Tree-covered stacks rise above clear shallows under scattered cumulus clouds.](docs/showcase/limestone-portrait.jpg) |
+| Seed `320` at 1,350 seconds · 4:5 | Seed `73` at 450 seconds · 4:5 |
+
+## Desktop app
+
+On an Apple silicon Mac, open [Palawan.xcodeproj](Palawan.xcodeproj) in Xcode, select the **Palawan Desktop** scheme and **My Mac**, and press **⌘R**. The project bundles the scene assets and Metal shader through the local Swift package. Both Run schemes use Release so procedural scene generation starts promptly.
+
+Use the sun icon in the menu bar. **Displays** selects all monitors or one named monitor. A single-monitor choice follows that display when it reconnects. **Save as Image…** freezes the current view and saves a high-quality sRGB PNG. The save panel offers display size and a 4K long edge in the same proportions. Live quality and pause settings are independent of the image export.
+
+**New Coast**, **Enter Seed…** and **Copy Seed** control the landscape. Try **8316** for an elevated archipelago or **7210** for a beach cove. A fresh installation chooses a random unsigned 64-bit seed. The app remembers its last seed, display, quality and pause state.
+
+**Camera Speed** controls how quickly the camera moves along its path. **Subtle** is the default. **Slow**, **Medium** and **Fast** move at 2×, 4× and 8× that pace. The app remembers your selection.
+
+## Command line
+
+In Xcode, select the **Palawan CLI** scheme and press **⌘R** to see the help in the console. Set export arguments under **Product → Scheme → Edit Scheme → Run → Arguments**.
+
+Run `./scripts/build-app.sh` to package the app and a standalone CLI under `dist/` for use outside Xcode.
+
+```sh
+./dist/palawan-cli
+./dist/palawan-cli --image coast.png
+./dist/palawan-cli --image lagoon.png --seed 1334722989969336370 --time 0 --size 1728x1117 --quality high
+./dist/palawan-cli --seed 8316 --4k --quality high -o archipelago.png
+./dist/palawan-cli --image portrait.png --seed 7210 --width 1440 --height 2560
+./dist/palawan-cli --video cove.mp4 --seed 7210 --time 32
+```
+
+The standalone executable prints all options, defaults and ranges when run without arguments or with `--help`. Exports default to 1920 × 1080, balanced quality and a fresh random seed printed before rendering. Supplying only a seed, size or quality exports a PNG. Omit the filename to save `Palawan-<seed>.png` or `.mp4` in the current directory. To distribute the CLI independently, copy the contents of `dist/cli/` together.
+
+| Option | Values |
+| --- | --- |
+| `--seed` | Decimal integer from 0 to 18446744073709551615 |
+| `--1080p`, `--4k` | 1920 × 1080 or 3840 × 2160 |
+| `--size WxH`, `--width W`, `--height H` | PNG dimensions from 16 to 8192 pixels per axis |
+| `--quality` | `low`, `balanced` or `high`. Adjusts shadow resolution, edge sampling and water rendering while preserving output size |
+| `--time` | Starting camera time in seconds from 0 to 31536000, including fractions |
+| `--video` | H.264 MP4. Both dimensions must be even and fit within 4096 × 2304 in either orientation |
+| `--duration`, `--fps` | 2–120 whole seconds and 1–60 fps. Defaults to one 24-second loop at 24 fps |
+
+Video starts at the specified view and advances the waves continuously through the loop seam. The camera makes a gentle closed excursion under the starting sunlight. Ctrl-C cancels an export and preserves any previous destination file.
+
+## License
+
+Palawan’s source code is available under the [MIT License](LICENSE). Asset sources, licensing terms and optional development tools are documented in [ASSETS.md](ASSETS.md).

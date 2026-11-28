@@ -1,0 +1,305 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		971E00000000000000000001 /* DesktopApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000011 /* DesktopApp.swift */; };
+		971E00000000000000000002 /* SaveImageMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000012 /* SaveImageMenu.swift */; };
+		971E00000000000000000003 /* WallpaperDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000013 /* WallpaperDisplay.swift */; };
+		971E00000000000000000004 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000014 /* main.swift */; };
+		971E00000000000000000005 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000015 /* main.swift */; };
+		971E00000000000000000006 /* ASSETS.md in Resources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000017 /* ASSETS.md */; };
+		971E00000000000000000007 /* PalawanKit in Frameworks */ = {isa = PBXBuildFile; productRef = 971E00000000000000000061 /* PalawanKit */; };
+		971E00000000000000000008 /* PalawanKit in Frameworks */ = {isa = PBXBuildFile; productRef = 971E00000000000000000062 /* PalawanKit */; };
+		971E00000000000000000009 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 971E0000000000000000001A /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		971E00000000000000000011 /* DesktopApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopApp.swift; sourceTree = "<group>"; };
+		971E00000000000000000012 /* SaveImageMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveImageMenu.swift; sourceTree = "<group>"; };
+		971E00000000000000000013 /* WallpaperDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperDisplay.swift; sourceTree = "<group>"; };
+		971E00000000000000000014 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		971E00000000000000000015 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		971E00000000000000000016 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		971E00000000000000000017 /* ASSETS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = ASSETS.md; sourceTree = "<group>"; };
+		971E00000000000000000018 /* Palawan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Palawan.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		971E00000000000000000019 /* palawan-cli */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "palawan-cli"; sourceTree = BUILT_PRODUCTS_DIR; };
+		971E0000000000000000001A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		971E00000000000000000021 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (971E00000000000000000007 /* PalawanKit in Frameworks */,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		971E00000000000000000022 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (971E00000000000000000008 /* PalawanKit in Frameworks */,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		971E00000000000000000031 = {
+			isa = PBXGroup;
+			children = (
+				971E00000000000000000032 /* Sources */,
+				971E00000000000000000035 /* Packaging */,
+				971E00000000000000000017 /* ASSETS.md */,
+				971E00000000000000000036 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		971E00000000000000000032 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				971E00000000000000000033 /* Palawan */,
+				971E00000000000000000034 /* PalawanCLI */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		971E00000000000000000033 /* Palawan */ = {
+			isa = PBXGroup;
+			children = (
+				971E00000000000000000011 /* DesktopApp.swift */,
+				971E00000000000000000012 /* SaveImageMenu.swift */,
+				971E00000000000000000013 /* WallpaperDisplay.swift */,
+				971E00000000000000000014 /* main.swift */,
+			);
+			path = Palawan;
+			sourceTree = "<group>";
+		};
+		971E00000000000000000034 /* PalawanCLI */ = {
+			isa = PBXGroup;
+			children = (971E00000000000000000015 /* main.swift */,);
+			path = PalawanCLI;
+			sourceTree = "<group>";
+		};
+		971E00000000000000000035 /* Packaging */ = {
+			isa = PBXGroup;
+			children = (
+				971E0000000000000000001A /* Assets.xcassets */,
+				971E00000000000000000016 /* Info.plist */,
+			);
+			path = Packaging;
+			sourceTree = "<group>";
+		};
+		971E00000000000000000036 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				971E00000000000000000018 /* Palawan.app */,
+				971E00000000000000000019 /* palawan-cli */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		971E00000000000000000041 /* Palawan */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 971E00000000000000000081 /* Build configuration list for PBXNativeTarget "Palawan" */;
+			buildPhases = (
+				971E00000000000000000071 /* Sources */,
+				971E00000000000000000021 /* Frameworks */,
+				971E00000000000000000073 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = Palawan;
+			packageProductDependencies = (971E00000000000000000061 /* PalawanKit */,);
+			productName = Palawan;
+			productReference = 971E00000000000000000018 /* Palawan.app */;
+			productType = "com.apple.product-type.application";
+		};
+		971E00000000000000000042 /* palawan-cli */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 971E00000000000000000082 /* Build configuration list for PBXNativeTarget "palawan-cli" */;
+			buildPhases = (
+				971E00000000000000000072 /* Sources */,
+				971E00000000000000000022 /* Frameworks */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = "palawan-cli";
+			packageProductDependencies = (971E00000000000000000062 /* PalawanKit */,);
+			productName = "palawan-cli";
+			productReference = 971E00000000000000000019 /* palawan-cli */;
+			productType = "com.apple.product-type.tool";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		971E00000000000000000050 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+			};
+			buildConfigurationList = 971E00000000000000000080 /* Build configuration list for PBXProject "Palawan" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = 971E00000000000000000031;
+			packageReferences = (971E00000000000000000060 /* XCLocalSwiftPackageReference "." */,);
+			productRefGroup = 971E00000000000000000036 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				971E00000000000000000041 /* Palawan */,
+				971E00000000000000000042 /* palawan-cli */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		971E00000000000000000073 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				971E00000000000000000006 /* ASSETS.md in Resources */,
+				971E00000000000000000009 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		971E00000000000000000071 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				971E00000000000000000001 /* DesktopApp.swift in Sources */,
+				971E00000000000000000002 /* SaveImageMenu.swift in Sources */,
+				971E00000000000000000003 /* WallpaperDisplay.swift in Sources */,
+				971E00000000000000000004 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		971E00000000000000000072 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (971E00000000000000000005 /* main.swift in Sources */,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		971E00000000000000000090 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		971E00000000000000000091 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		971E00000000000000000092 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				INFOPLIST_FILE = Packaging/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.palawan.wallpaper;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		971E00000000000000000093 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				INFOPLIST_FILE = Packaging/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.palawan.wallpaper;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		971E00000000000000000094 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		971E00000000000000000095 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		971E00000000000000000080 /* Build configuration list for PBXProject "Palawan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (971E00000000000000000090 /* Debug */, 971E00000000000000000091 /* Release */,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		971E00000000000000000081 /* Build configuration list for PBXNativeTarget "Palawan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (971E00000000000000000092 /* Debug */, 971E00000000000000000093 /* Release */,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		971E00000000000000000082 /* Build configuration list for PBXNativeTarget "palawan-cli" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (971E00000000000000000094 /* Debug */, 971E00000000000000000095 /* Release */,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		971E00000000000000000060 /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ".";
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		971E00000000000000000061 /* PalawanKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 971E00000000000000000060 /* XCLocalSwiftPackageReference "." */;
+			productName = PalawanKit;
+		};
+		971E00000000000000000062 /* PalawanKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 971E00000000000000000060 /* XCLocalSwiftPackageReference "." */;
+			productName = PalawanKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 971E00000000000000000050 /* Project object */;
+}
