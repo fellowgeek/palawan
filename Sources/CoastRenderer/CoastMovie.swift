@@ -48,7 +48,6 @@ public struct CoastMovie: Hashable {
         let url = folder.appendingPathComponent(filename)
         if files.fileExists(atPath: url.path), let cached = try? await checkedAsset(at: url) {
             try Task.checkCancellation()
-            try? files.setAttributes([.modificationDate: Date()], ofItemAtPath: url.path)
             return cached
         }
         try Task.checkCancellation()
@@ -87,22 +86,33 @@ public struct CoastMovie: Hashable {
         return asset
     }
 
-    /// Retain every requested display format and the most recently used unselected movie.
+    /// Keep all formats in use, including requested movies that another display is still encoding.
     public static func trimCache(in folder: URL, keeping active: Set<CoastMovie>) {
+        let names = Set(active.map(\.filename))
+        trimCache(in: folder, keep: names.contains)
+    }
+
+    /// Live rendering can reuse a movie for this seed if the user switches back to playback.
+    public static func trimCache(in folder: URL, keepingSeed seed: UInt64) {
+        let prefix = "\(seed)-"
+        trimCache(in: folder) { $0.hasPrefix(prefix) }
+    }
+
+    private static func trimCache(in folder: URL, keep: (String) -> Bool) {
         let files = FileManager.default
-        guard let entries = try? files.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey]) else { return }
-        let keep = Set(active.map(\.filename))
-        var olderMovies: [(url: URL, date: Date)] = []
-        for entry in entries where entry.pathExtension == "mp4" && !keep.contains(entry.lastPathComponent) {
-            let stamp = try? entry.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-            if entry.lastPathComponent.hasPrefix(".palawan-") {
-                if let stamp, stamp.timeIntervalSinceNow < -86_400 { try? files.removeItem(at: entry) }
-            } else if !entry.lastPathComponent.hasPrefix(".") {
-                olderMovies.append((entry, stamp ?? .distantPast))
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .contentModificationDateKey]
+        guard let entries = try? files.contentsOfDirectory(at: folder, includingPropertiesForKeys: Array(keys)) else { return }
+        for entry in entries where entry.pathExtension == "mp4" {
+            let name = entry.lastPathComponent
+            guard !keep(name), let values = try? entry.resourceValues(forKeys: keys), values.isRegularFile == true else { continue }
+            if name.hasPrefix(".palawan-") {
+                // The exporter owns recent staging files and removes them on completion or cancellation.
+                guard let stamp = values.contentModificationDate, stamp.timeIntervalSinceNow < -86_400 else { continue }
+            } else {
+                let movieName = #"^[0-9]+-[0-9]+x[0-9]+-[0-9]+s-[0-9]+fps(-[^/]+)?\.mp4$"#
+                guard name.range(of: movieName, options: .regularExpression) != nil else { continue }
             }
-        }
-        for movie in olderMovies.sorted(by: { $0.date > $1.date }).dropFirst() {
-            try? files.removeItem(at: movie.url)
+            try? files.removeItem(at: entry)
         }
     }
 }

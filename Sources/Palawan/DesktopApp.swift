@@ -300,6 +300,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
         scenes = newScenes
         select(coast)
         try reconcileScreens()
+        trimMovieCache()
     }
 
     private func select(_ coast: Coastline) {
@@ -368,6 +369,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
         Task {
             await task.value
             retiringEncodes.removeValue(forKey: id)
+            trimMovieCache()
         }
     }
 
@@ -399,16 +401,14 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
             let source = sources[movie] ?? WallpaperMovieSource(movie: movie, device: device)
             sources[movie] = source
             source.onFailure = { [weak self] message in self?.fail(message) }
-            source.onReady = { [weak self] in
-                guard let self else { return }
-                CoastMovie.trimCache(in: folder, keeping: Set(self.movieDisplays.values.map { $0.source.movie }))
-            }
+            source.onReady = { [weak self] in self?.trimMovieCache() }
             movieDisplays[screen.displayID]?.stop()
             movieDisplays[screen.displayID] = MovieWallpaperDisplay(screen: screen, source: source) { [weak self] joining in
                 self?.movieDisplays.values.first { $0 !== joining && $0.isPlayingVideo }?.elapsed
             }
         }
         for source in sources.values where source.screens.allObjects.isEmpty { retire(source) }
+        trimMovieCache()
         if !screensSleeping && !sessionInactive {
             for source in sources.values where !source.screens.allObjects.isEmpty {
                 source.prepare(in: folder, after: Array(retiringEncodes.values))
@@ -416,8 +416,17 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
         }
     }
 
+    private func trimMovieCache() {
+        guard let world, let folder = try? movieCacheFolder() else { return }
+        if movieDisplays.isEmpty {
+            CoastMovie.trimCache(in: folder, keepingSeed: world.seed)
+        } else if movieDisplays.values.contains(where: { $0.source.asset != nil }) {
+            CoastMovie.trimCache(in: folder, keeping: Set(movieDisplays.values.map { $0.source.movie }))
+        }
+    }
+
     private func movieCacheFolder() throws -> URL {
-        if options.checkEfficiency { return checkFolder }
+        if checking { return checkFolder }
         return try CoastMovie.cacheDirectory(named: "dev.palawan.fellowgeek/WallpaperLoops-v1")
     }
 
@@ -572,7 +581,12 @@ private extension DesktopApp {
             try await waitFor("cached playback") { cachedDisplay.elapsed > 0.1 }
             let reused = try files.attributesOfItem(atPath: url.path)[.systemFileNumber] as? NSNumber
             guard original != nil, original == reused else { throw RenderFailure("Reopening the movie regenerated its file.") }
-            print("Verified first-frame preview, video looping, pause and resume, release of live rendering resources, return to live rendering and cached replay.")
+            generate(display.source.movie.seed &+ 1)
+            try await waitFor("the replacement coast") {
+                self.movieDisplays.values.allSatisfy { $0.isPlayingVideo && $0.elapsed > 0.1 }
+            }
+            guard !files.fileExists(atPath: url.path) else { throw RenderFailure("The previous coast's movie is still cached.") }
+            print("Verified first-frame preview, video looping, pause and resume, release of live rendering resources, return to live rendering, cached replay and removal of the previous coast.")
             NSApp.terminate(nil)
         } catch {
             try? FileManager.default.removeItem(at: checkFolder)

@@ -8,6 +8,8 @@ import UIKit
 private let movieLog = Logger(subsystem: "dev.palawan.fellowgeek.tv", category: "Movie")
 
 final class CoastMovieView: UIView {
+    static func cacheFolder() throws -> URL { try CoastMovie.cacheDirectory(named: "PalawanLoops-v1") }
+
     override class var layerClass: AnyClass { AVPlayerLayer.self }
     private var videoLayer: AVPlayerLayer { layer as! AVPlayerLayer }
     var onMessage: ((String?) -> Void)?
@@ -82,7 +84,7 @@ final class CoastMovieView: UIView {
             guard !Task.isCancelled else { return }
             do {
                 guard let device = MTLCreateSystemDefaultDevice() else { throw RenderFailure("Metal is unavailable on this Apple TV.") }
-                let folder = try CoastMovie.cacheDirectory(named: "PalawanLoops-v1")
+                let folder = try Self.cacheFolder()
                 let asset = try await selection.prepare(in: folder, device: device, update: update)
                 try Task.checkCancellation()
                 guard let self, generation == id else { return }

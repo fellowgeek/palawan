@@ -57,7 +57,7 @@ Use the sun icon in the menu bar. **Displays** selects all monitors or one named
 
 Live rendering is the default. To use video playback, turn on **Efficiency Mode** in the sun menu. Choose **New Coast** to see the first frame as soon as Metal finishes drawing it. The frame stays on the desktop while the Mac encodes the rest of the 12-second, 30 fps H.264 movie. Once ready, the video player repeats the movie and Palawan releases the scene renderer. **Pause Animation** works during playback. Turn off **Efficiency Mode** to return to live rendering. The app remembers your choice between launches.
 
-Movies follow each display’s aspect ratio and **Render Quality** setting. They target at least 1080 pixels on the short edge and fit within 4096 × 2304 in either orientation. Displays with matching settings share one movie. Reopening a coast reuses its cached movie when the seed, output size, quality, ray-tracing setting and camera speed match.
+Movies follow each display’s aspect ratio and **Render Quality** setting. They target at least 1080 pixels on the short edge and fit within 4096 × 2304 in either orientation. Displays with matching settings share one movie. When a new loop is ready, Palawan deletes superseded movies from its private cache and keeps the formats requested by the selected displays. Reopening the current coast reuses its movie when the seed, output size, quality, ray-tracing setting and camera speed match.
 
 On one Mac at **3456 × 2234**, generating a new coast took **360 Metal scene draws**, one per movie frame. During a 30-second playback observation, the player crossed three loop boundaries at normal speed with **zero additional scene draws**. macOS can still use graphics hardware for video playback and desktop composition.
 
@@ -71,7 +71,7 @@ From the repository root, run the desktop check in a logged-in Mac session. It u
 ./dist/Palawan.app/Contents/MacOS/Palawan --check-efficiency --seed 8316
 ```
 
-The check observes the first-frame preview, a complete playback loop, pause and resume, release of live rendering resources, switching back to live rendering, and reopening the cached movie.
+The check observes the first-frame preview, a complete playback loop, pause and resume, release of live rendering resources, switching back to live rendering, reopening the cached movie, and removing it after a new coast is ready.
 
 To count scene draws yourself, run **Palawan Desktop** from Xcode, enable **Efficiency Mode**, and wait for the movie to start. Pause the process in Xcode. In the debugger console, set two breakpoints that count calls and automatically continue execution.
 
@@ -89,7 +89,7 @@ Choose **New Coast** from the sun menu. After playback begins, pause the debugge
 
 To run on a paired Apple TV, select your development team under **Signing & Capabilities** for the **PalawanTV** target. Choose the device as the **Palawan TV** scheme’s destination and press **⌘R**. The layered Home Screen icon and Top Shelf artwork use the archipelago from seed `8316`. [Artwork details](ASSETS.md#apple-tv-icon)
 
-On first launch, the TV generates a local **1920 × 1080, 30 FPS** H.264 movie. Its first frame appears beneath **Generating the coast** while the remaining frames render. Once ready, the native video player repeats the 12-second loop. The TV caches the two most recent movies by seed and resolution and can reopen them without rendering.
+On first launch, the TV generates a local **1920 × 1080, 30 FPS** H.264 movie. Its first frame appears beneath **Generating the coast** while the remaining frames render. Once ready, the native video player repeats the 12-second loop. The TV keeps the current movie for the next launch. Once a new coast or resolution finishes generating, it deletes the previous movie from its cache.
 
 Press the Siri Remote clickpad for **New Coast** or the 1080p and 4K movie options. **Play/Pause** freezes and resumes playback. The app remembers the last coast and resolution. Under **Clock & Date**, enable the time and date independently and choose 12-hour (AM/PM) or 24-hour time. Both overlays are off on first launch. They follow the TV’s local clock and update during paused playback.
 

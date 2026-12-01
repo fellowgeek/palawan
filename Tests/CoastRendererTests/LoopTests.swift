@@ -15,6 +15,33 @@ final class LoopTests: XCTestCase {
         XCTAssertEqual(wrapped.camera, start)
     }
 
+    func testMovieCacheKeepsOnlyRequestedFormatsAndPreservesActiveExports() throws {
+        let files = FileManager.default
+        let folder = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try files.createDirectory(at: folder, withIntermediateDirectories: false)
+        defer { try? files.removeItem(at: folder) }
+
+        let tv = CoastMovie(seed: 42, width: 1920, height: 1080, quality: .balanced, rayTracing: false)
+        let mac = CoastMovie(seed: 42, width: 1920, height: 1242, quality: .high, rayTracing: true)
+        let tvFile = "42-1920x1080-12s-30fps.mp4", macFile = "42-1920x1242-12s-30fps-high-ray-1.0x.mp4"
+        let old = "420-1920x1080-12s-30fps.mp4", unused = "42-3840x2160-12s-30fps.mp4"
+        let staging = ".palawan-current.mp4", abandoned = ".palawan-abandoned.mp4", other = "2026-vacation.mp4"
+        for name in [tvFile, macFile, old, unused, staging, abandoned, other] {
+            try Data().write(to: folder.appendingPathComponent(name))
+        }
+        try files.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -172_800)],
+                                ofItemAtPath: folder.appendingPathComponent(abandoned).path)
+        func entries() throws -> Set<String> { Set(try files.contentsOfDirectory(atPath: folder.path)) }
+
+        CoastMovie.trimCache(in: folder, keeping: [tv, mac])
+        XCTAssertEqual(try entries(), [tvFile, macFile, staging, other])
+        CoastMovie.trimCache(in: folder, keeping: [tv])
+        XCTAssertEqual(try entries(), [tvFile, staging, other])
+        try Data().write(to: folder.appendingPathComponent(old))
+        CoastMovie.trimCache(in: folder, keepingSeed: 42)
+        XCTAssertEqual(try entries(), [tvFile, staging, other])
+    }
+
     func testDefaultWaterUsesRasterOnOlderAppleGPUs() throws {
         guard let device = MTLCreateSystemDefaultDevice(), device.supportsFamily(.apple1), !device.supportsFamily(.apple9) else {
             throw XCTSkip("Requires an Apple GPU that predates hardware ray tracing.")

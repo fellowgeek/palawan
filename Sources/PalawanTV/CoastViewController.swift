@@ -127,6 +127,9 @@ final class CoastViewController: UIViewController, MTKViewDelegate {
                     self.elapsed = 0
                     self.status.text = nil
                     UserDefaults.standard.set(String(seed), forKey: "lastCoastSeed")
+                    if let folder = try? CoastMovieView.cacheFolder() {
+                        CoastMovie.trimCache(in: folder, keepingSeed: seed)
+                    }
                     self.syncPlayback()
                 }
             } catch {
