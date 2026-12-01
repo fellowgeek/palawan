@@ -1,6 +1,6 @@
 # Palawan
 
-Palawan draws a seeded Philippine limestone coast behind the desktop icons on macOS 13 and later. The desktop app, PNG exporter and MP4 encoder run locally using Metal and Apple frameworks. All scenery assets ship with the build.
+Palawan generates a Philippine limestone coast from a seed. On macOS 13 and later it runs as a wallpaper behind the desktop icons. On tvOS 16 and later it plays full screen. Both apps generate their scenery locally with Metal. The Mac also exports PNG stills and MP4 loops. All scenery assets ship with the build.
 
 ## Quick start
 
@@ -8,6 +8,18 @@ Download the notarized builds from the [latest GitHub release](https://github.co
 
 - For the **desktop wallpaper**, unzip `Palawan-Desktop.zip`, move `Palawan.app` to Applications, and open it. Use the sun icon in the menu bar to change the coast or save an image. The v1.0 desktop download requires macOS 14 or later.
 - For the **command-line exporter** on macOS 13 or later, mount `Palawan-CLI.dmg` and copy the entire `Palawan CLI` folder to a writable location. In Terminal, change to that folder and run `./palawan-cli --image coast.png --seed 7210`.
+
+### Run from Xcode
+
+For Apple TV or the desktop **Efficiency Mode**, build from `main`. On an Apple silicon Mac, open [Palawan.xcodeproj](Palawan.xcodeproj), select a scheme and destination, and press **⌘R**.
+
+| Product | Xcode target | Scheme | Destination |
+| --- | --- | --- | --- |
+| Mac wallpaper | `Palawan` | **Palawan Desktop** | My Mac |
+| Apple TV app | `PalawanTV` | **Palawan TV** | Apple TV 4K simulator or paired Apple TV |
+| Mac exporter | `palawan-cli` | **Palawan CLI** | My Mac |
+
+The project bundles the scene assets and Metal shader through the local Swift package. The Run schemes use Release so procedural scene generation starts promptly. To run the fourth target, `PalawanTVUITests`, select **Palawan TV**, choose a tvOS 17 or later simulator, and press **⌘U**.
 
 ## Gallery
 
@@ -35,19 +47,47 @@ The CLI and the desktop wallpaper use the same Metal renderer. These stills and 
 
 ## Desktop app
 
-On an Apple silicon Mac, open [Palawan.xcodeproj](Palawan.xcodeproj) in Xcode, select the **Palawan Desktop** scheme and **My Mac**, and press **⌘R**. The project bundles the scene assets and Metal shader through the local Swift package. The Run schemes use Release so procedural scene generation starts promptly.
-
 Use the sun icon in the menu bar. **Displays** selects all monitors or one named monitor. A single-monitor choice follows that display when it reconnects. **Save as Image…** freezes the current view and saves a high-quality sRGB PNG. The save panel offers display size and a 4K long edge in the same proportions. Live quality and pause settings are independent of the image export.
 
 **New Coast**, **Enter Seed…** and **Copy Seed** control the landscape. Try **8316** for an elevated archipelago or **7210** for a beach cove. A fresh installation chooses a random unsigned 64-bit seed. The app remembers its last seed, display, quality and pause state.
 
-**Efficiency Mode** shows the first frame while the Mac renders a 12-second, 30 fps movie of the coast. The wallpaper then loops the cached video and releases the live Metal renderer. Movies follow the display aspect ratio and Render Quality setting. They target at least 1080 pixels on the short edge and fit within the H.264 limit of 4096 × 2304 in either orientation. Displays with matching settings share one movie. The app remembers Efficiency Mode between launches. Turn it off to resume live rendering.
-
 **Camera Speed** controls how quickly the camera moves along its path. **Subtle** is the default. **Slow**, **Medium** and **Fast** move at 2×, 4× and 8× that pace. The app remembers your selection.
+
+### Efficiency Mode
+
+Live rendering is the default. To use video playback, turn on **Efficiency Mode** in the sun menu. Choose **New Coast** to see the first frame as soon as Metal finishes drawing it. The frame stays on the desktop while the Mac encodes the rest of the 12-second, 30 fps H.264 movie. Once ready, the video player repeats the movie and Palawan releases the scene renderer. **Pause Animation** works during playback. Turn off **Efficiency Mode** to return to live rendering. The app remembers your choice between launches.
+
+Movies follow each display’s aspect ratio and **Render Quality** setting. They target at least 1080 pixels on the short edge and fit within 4096 × 2304 in either orientation. Displays with matching settings share one movie. Reopening a coast reuses its cached movie when the seed, output size, quality, ray-tracing setting and camera speed match.
+
+On one Mac at **3456 × 2234**, generating a new coast took **360 Metal scene draws**, one per movie frame. During a 30-second playback observation, the player crossed three loop boundaries at normal speed with **zero additional scene draws**. macOS can still use graphics hardware for video playback and desktop composition.
+
+<details>
+<summary>Verify desktop playback and Metal draw counts</summary>
+
+From the repository root, run the desktop check in a logged-in Mac session. It uses a temporary movie cache and preserves your wallpaper preferences.
+
+```sh
+./scripts/build-app.sh
+./dist/Palawan.app/Contents/MacOS/Palawan --check-efficiency --seed 8316
+```
+
+The check observes the first-frame preview, a complete playback loop, pause and resume, release of live rendering resources, switching back to live rendering, and reopening the cached movie.
+
+To count scene draws yourself, run **Palawan Desktop** from Xcode, enable **Efficiency Mode**, and wait for the movie to start. Pause the process in Xcode. In the debugger console, set two breakpoints that count calls and automatically continue execution.
+
+```lldb
+breakpoint set -r '^CoastRenderer\.MetalCoast\.encode\(_.*timing:' -G true
+breakpoint set -r '^Palawan\.WallpaperDisplay\.draw\(in:' -G true
+continue
+```
+
+Choose **New Coast** from the sun menu. After playback begins, pause the debugger and enter `breakpoint list`. On one display, the expected hit counts are 360 for the scene encoder and zero for the live wallpaper draw method. Continue playback for 30 seconds, then pause and read the counts again. Both should stay at their previous values.
+
+</details>
 
 ## Apple TV
 
-Open the **Palawan TV** scheme in Xcode, choose an Apple TV 4K simulator and press **⌘R**. To run on a paired Apple TV, select your development team for the **PalawanTV** target and choose the device. The app targets tvOS 16 or later.
+To run on a paired Apple TV, select your development team under **Signing & Capabilities** for the **PalawanTV** target. Choose the device as the **Palawan TV** scheme’s destination and press **⌘R**. The layered Home Screen icon and Top Shelf artwork use the archipelago from seed `8316`. [Artwork details](ASSETS.md#apple-tv-icon)
 
 On first launch, the TV generates a local **1920 × 1080, 30 FPS** H.264 movie. Its first frame appears beneath **Generating the coast** while the remaining frames render. Once ready, the native video player repeats the 12-second loop. The TV caches the two most recent movies by seed and resolution and can reopen them without rendering.
 
