@@ -3,11 +3,18 @@ import CoastCore
 import CoastRenderer
 import MetalKit
 
+@MainActor
 final class DesktopApp: NSObject, NSApplicationDelegate {
     let options: DesktopOptions
     let checking: Bool
     private let clock: AnimationClock
     private var displays: [CGDirectDisplayID: WallpaperDisplay] = [:]
+    private var movieDisplays: [CGDirectDisplayID: MovieWallpaperDisplay] = [:]
+    private var retiringEncodes: [UUID: Task<Void, Never>] = [:]
+    private let checkFolder = FileManager.default.temporaryDirectory.appendingPathComponent("Palawan-check-\(UUID())", isDirectory: true)
+    private var requestedSeed: UInt64?
+    private var efficiency: Bool
+    private let efficiencyItem = NSMenuItem(title: "Efficiency Mode", action: #selector(toggleEfficiency), keyEquivalent: "")
     private var engines: [UInt64: MetalCoast] = [:]
     private var scenes: [UInt64: RenderedCoast] = [:]
     private var world: Coastline?
@@ -21,10 +28,19 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
         guard let self, let coast = self.world else { return nil }
         let screens = self.activeScreens
         guard let screen = screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? screens.first,
-              let display = self.displays[screen.displayID] else { return nil }
+              let device = screen.metalDevice else { return nil }
+        let timing: FrameTiming
+        if let display = self.movieDisplays[screen.displayID] {
+            guard display.showingPreview || display.isPlayingVideo else { return nil }
+            timing = display.source.movie.timing(elapsed: display.elapsed)
+        } else {
+            guard self.displays[screen.displayID] != nil else { return nil }
+            let time = self.clock.time
+            timing = FrameTiming(seconds: time.scene, cameraSeconds: time.camera)
+        }
         let frame = screen.convertRectToBacking(NSRect(origin: .zero, size: screen.frame.size))
-        return WallpaperSnapshot(coast: coast, time: self.clock.time, pixels: frame.size,
-                                 device: display.engine.device, allowRays: self.options.enableRayTracing)
+        return WallpaperSnapshot(coast: coast, timing: timing, pixels: frame.size,
+                                 device: device, allowRays: self.options.enableRayTracing)
     }
     private var item: NSStatusItem?
     private let sceneItem = NSMenuItem(), seedItem = NSMenuItem(), pauseItem = NSMenuItem()
@@ -55,12 +71,17 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
         }
         let speed = UserDefaults.standard.string(forKey: "cameraSpeed").flatMap(CameraSpeed.init(rawValue:))
         clock = AnimationClock(cameraSpeed: checking ? .subtle : (speed ?? .subtle))
+        efficiency = options.checkEfficiency || (!checking && UserDefaults.standard.bool(forKey: "efficiencyMode"))
         paused = !checking && UserDefaults.standard.bool(forKey: "paused")
-        detail = checking ? .high : (UserDefaults.standard.string(forKey: "renderDetail").flatMap(RenderDetail.init(rawValue:)) ?? .high)
+        if checking {
+            detail = options.checkEfficiency ? .balanced : .high
+        } else {
+            detail = UserDefaults.standard.string(forKey: "renderDetail").flatMap(RenderDetail.init(rawValue:)) ?? .high
+        }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if !checking { makeMenu() }
+        if !checking || options.checkEfficiency { makeMenu() }
         let workspace = NSWorkspace.shared.notificationCenter
         observe(NSApplication.didChangeScreenParametersNotification, on: .default) { $0.syncScreens() }
         observe(.NSProcessInfoPowerStateDidChange, on: .default) { $0.syncScreens() }
@@ -72,7 +93,9 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
         let saved = UserDefaults.standard.string(forKey: "seed").flatMap(UInt64.init)
         let initial = options.seed ?? (checking ? 8316 : saved ?? UInt64.random(in: .min ... .max))
         generate(initial)
-        if checking {
+        if options.checkEfficiency {
+            Task { await verifyEfficiency() }
+        } else if checking {
             DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in self?.fail("Timed out waiting for live desktop frames.") }
         }
     }
@@ -83,6 +106,8 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         pending?.cancel()
+        stopMovieDisplays()
+        if options.checkEfficiency { try? FileManager.default.removeItem(at: checkFolder) }
         for (center, token) in observers { center.removeObserver(token) }
         for display in displays.values { display.stop() }
     }
@@ -130,6 +155,9 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
         }
         resolution.submenu = resolutionMenu
         menu.addItem(resolution)
+        efficiencyItem.target = self
+        efficiencyItem.state = efficiency ? .on : .off
+        menu.addItem(efficiencyItem)
         let camera = NSMenuItem(title: cameraMenu.title, action: nil, keyEquivalent: "")
         camera.submenu = cameraMenu
         menu.addItem(camera)
@@ -177,6 +205,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
         clock.setCameraSpeed(speed)
         for entry in cameraMenu.items { entry.state = entry === sender ? .on : .off }
         if !checking { UserDefaults.standard.set(speed.rawValue, forKey: "cameraSpeed") }
+        if efficiency { syncScreens() }
     }
 
     @objc private func changeDetail(_ sender: NSMenuItem) {
@@ -211,6 +240,22 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
             field.selectText(nil)
         }
     }
+    @objc private func toggleEfficiency() {
+        efficiency.toggle()
+        efficiencyItem.state = efficiency ? .on : .off
+        if !checking { UserDefaults.standard.set(efficiency, forKey: "efficiencyMode") }
+        if efficiency {
+            for display in displays.values { display.stop() }
+            displays.removeAll()
+            scenes.removeAll()
+            engines.removeAll()
+        } else {
+            stopMovieDisplays()
+            world = nil
+        }
+        if let requestedSeed { generate(requestedSeed) }
+    }
+
     @objc private func togglePause() {
         paused.toggle()
         if !checking { UserDefaults.standard.set(paused, forKey: "paused") }
@@ -219,10 +264,17 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
     @objc private func quit() { NSApp.terminate(nil) }
 
     private func generate(_ seed: UInt64) {
+        requestedSeed = seed
         generation += 1
         let request = generation
         pending?.cancel()
         sceneItem.title = "Generating coast…"
+        if efficiency {
+            let coast = Coastline(seed: seed)
+            select(coast)
+            syncScreens()
+            return
+        }
         let job = DispatchWorkItem { [weak self] in
             let coast = Coastline(seed: seed)
             let mesh = coast.makeMesh()
@@ -230,7 +282,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
                 guard let self, self.generation == request else { return }
                 do {
                     try self.install(coast, mesh: mesh)
-                    if self.checking { self.startWindowCheck() }
+                    if self.checking && !self.options.checkEfficiency { self.startWindowCheck() }
                 } catch { self.fail(error.localizedDescription) }
             }
         }
@@ -246,9 +298,13 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
             if newScenes[key] == nil { newScenes[key] = try engine.prepare(coast: coast, mesh: mesh) }
         }
         scenes = newScenes
+        select(coast)
+        try reconcileScreens()
+    }
+
+    private func select(_ coast: Coastline) {
         world = coast
         clock.reset()
-        try reconcileScreens()
         seedItem.title = "Seed \(coast.seed)"
         sceneItem.title = coast.view.rawValue
         if !checking { UserDefaults.standard.set(String(coast.seed), forKey: "seed") }
@@ -256,7 +312,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
 
     private func backend(for screen: NSScreen) throws -> (CGDirectDisplayID, MetalCoast) {
         let id = screen.displayID
-        guard let device = CGDirectDisplayCopyCurrentMetalDevice(id) ?? MTLCreateSystemDefaultDevice() else {
+        guard let device = screen.metalDevice else {
             throw RenderFailure("Metal is unavailable for \(screen.localizedName).")
         }
         if let engine = engines[device.registryID], engine.quality == detail.quality { return (id, engine) }
@@ -273,6 +329,11 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
 
     private func reconcileScreens() throws {
         guard let world else { return }
+        if efficiency {
+            try reconcileMovieScreens(seed: world.seed)
+            applyMotion()
+            return
+        }
         var live = Set<CGDirectDisplayID>(), devices = Set<UInt64>()
         var meshForNewDevice: CoastMesh?
         for screen in activeScreens {
@@ -300,10 +361,74 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
         applyMotion(refresh: true)
     }
 
+    private func retire(_ source: WallpaperMovieSource) {
+        guard let task = source.cancel() else { return }
+        let id = UUID()
+        retiringEncodes[id] = task
+        Task {
+            await task.value
+            retiringEncodes.removeValue(forKey: id)
+        }
+    }
+
+    private func stopMovieDisplays() {
+        for display in movieDisplays.values {
+            display.stop()
+            retire(display.source)
+        }
+        movieDisplays.removeAll()
+    }
+
+    private func reconcileMovieScreens(seed: UInt64) throws {
+        let folder = try movieCacheFolder()
+        var sources: [CoastMovie: WallpaperMovieSource] = [:]
+        for display in movieDisplays.values { sources[display.source.movie] = display.source }
+        let screens = activeScreens
+        let connected = Set(screens.map(\.displayID))
+        for id in Set(movieDisplays.keys).subtracting(connected) { movieDisplays.removeValue(forKey: id)?.stop() }
+        for screen in screens {
+            guard let device = screen.metalDevice else { throw RenderFailure("Metal is unavailable for \(screen.localizedName).") }
+            let size = detail.movieSize(for: screen)
+            let rays = options.enableRayTracing && detail.quality != .low && MetalCoast.supportsCoastRayTracing(on: device)
+            let movie = CoastMovie(seed: seed, width: size.width, height: size.height,
+                                   quality: detail.quality, rayTracing: rays, cameraSpeed: clock.cameraSpeed.multiplier)
+            if let display = movieDisplays[screen.displayID], display.source.movie == movie {
+                display.window.setFrame(screen.frame, display: true)
+                continue
+            }
+            let source = sources[movie] ?? WallpaperMovieSource(movie: movie, device: device)
+            sources[movie] = source
+            source.onFailure = { [weak self] message in self?.fail(message) }
+            source.onReady = { [weak self] in
+                guard let self else { return }
+                CoastMovie.trimCache(in: folder, keeping: Set(self.movieDisplays.values.map { $0.source.movie }))
+            }
+            movieDisplays[screen.displayID]?.stop()
+            movieDisplays[screen.displayID] = MovieWallpaperDisplay(screen: screen, source: source) { [weak self] joining in
+                self?.movieDisplays.values.first { $0 !== joining && $0.isPlayingVideo }?.elapsed
+            }
+        }
+        for source in sources.values where source.screens.allObjects.isEmpty { retire(source) }
+        if !screensSleeping && !sessionInactive {
+            for source in sources.values where !source.screens.allObjects.isEmpty {
+                source.prepare(in: folder, after: Array(retiringEncodes.values))
+            }
+        }
+    }
+
+    private func movieCacheFolder() throws -> URL {
+        if options.checkEfficiency { return checkFolder }
+        return try CoastMovie.cacheDirectory(named: "dev.palawan.fellowgeek/WallpaperLoops-v1")
+    }
+
     private func applyMotion(refresh: Bool = false) {
         let asleep = screensSleeping || sessionInactive
         let run = !paused && !asleep && !displays.isEmpty
         clock.setRunning(run)
+        for display in movieDisplays.values {
+            display.setRunning(!paused && !asleep)
+            if asleep { retire(display.source) }
+        }
         for surface in displays.values {
             surface.view.isPaused = !run
             if refresh && !asleep { surface.view.draw() }
@@ -387,8 +512,79 @@ final class DesktopApp: NSObject, NSApplicationDelegate {
     }
 }
 
+private extension DesktopApp {
+    func verifyEfficiency() async {
+        func waitFor(_ description: String, timeout: TimeInterval = 120, _ ready: () -> Bool) async throws {
+            let deadline = ProcessInfo.processInfo.systemUptime + timeout
+            while !ready() {
+                guard ProcessInfo.processInfo.systemUptime < deadline else { throw RenderFailure("Timed out waiting for \(description).") }
+                try await Task.sleep(nanoseconds: 50_000_000)
+            }
+        }
+
+        do {
+            guard let screen = activeScreens.first, let display = movieDisplays[screen.displayID] else {
+                throw RenderFailure("A movie wallpaper is missing.")
+            }
+            let low = RenderDetail.low.movieSize(for: screen)
+            guard min(low.width, low.height) >= 1080 || max(low.width, low.height) == 4096 else {
+                throw RenderFailure("The low-detail movie fell below the 1080p minimum.")
+            }
+            try await waitFor("the first frame") { display.showingPreview && display.source.asset == nil }
+            print("First frame visible during encoding at \(display.source.movie.width) × \(display.source.movie.height).")
+            try await waitFor("movie playback") { self.movieDisplays.values.allSatisfy { $0.isPlayingVideo && $0.elapsed > 0.1 } }
+            guard displays.isEmpty, scenes.isEmpty, engines.isEmpty, display.window.frame == screen.frame,
+                  display.window.isVisible, display.window.ignoresMouseEvents else {
+                throw RenderFailure("Movie playback did not replace the live wallpaper.")
+            }
+            selectedDisplay = screen.persistentID
+            syncScreens()
+            guard Set(movieDisplays.keys) == [screen.displayID], movieDisplays[screen.displayID] === display else {
+                throw RenderFailure("Selecting a display interrupted its movie.")
+            }
+            selectedDisplay = nil
+            syncScreens()
+            guard Set(movieDisplays.keys) == Set(activeScreens.map(\.displayID)) else {
+                throw RenderFailure("Could not restore movie wallpaper on all displays.")
+            }
+            togglePause()
+            let frozen = display.elapsed
+            try await Task.sleep(nanoseconds: 300_000_000)
+            guard abs(display.elapsed - frozen) < 0.04 else { throw RenderFailure("Pause did not freeze the movie.") }
+            togglePause()
+            try await waitFor("a full playback loop", timeout: 20) { display.completedLoops > 0 && display.elapsed > 0.1 }
+            let files = FileManager.default
+            guard let url = display.source.asset?.url else { throw RenderFailure("The movie has no cached asset.") }
+            let original = try files.attributesOfItem(atPath: url.path)[.systemFileNumber] as? NSNumber
+            guard let menu = efficiencyItem.menu, efficiencyItem.state == .on else {
+                throw RenderFailure("Efficiency Mode is missing from the wallpaper menu.")
+            }
+            let toggle = menu.index(of: efficiencyItem)
+            menu.performActionForItem(at: toggle)
+            try await waitFor("live rendering") { self.displays[screen.displayID].map { $0.completedFrames >= 2 } == true }
+            togglePause()
+            menu.performActionForItem(at: toggle)
+            try await waitFor("the cached movie while paused") { self.movieDisplays[screen.displayID]?.isPlayingVideo == true }
+            guard efficiencyItem.state == .on, let cachedDisplay = movieDisplays[screen.displayID], cachedDisplay.elapsed < 0.04 else {
+                throw RenderFailure("Reopening a paused coast advanced the video.")
+            }
+            togglePause()
+            try await waitFor("cached playback") { cachedDisplay.elapsed > 0.1 }
+            let reused = try files.attributesOfItem(atPath: url.path)[.systemFileNumber] as? NSNumber
+            guard original != nil, original == reused else { throw RenderFailure("Reopening the movie regenerated its file.") }
+            print("Verified first-frame preview, video looping, pause and resume, release of live rendering resources, return to live rendering and cached replay.")
+            NSApp.terminate(nil)
+        } catch {
+            try? FileManager.default.removeItem(at: checkFolder)
+            fail(error.localizedDescription)
+        }
+    }
+}
+
 
 private extension NSScreen {
+    var metalDevice: MTLDevice? { CGDirectDisplayCopyCurrentMetalDevice(displayID) ?? MTLCreateSystemDefaultDevice() }
+
     var displayID: CGDirectDisplayID {
         (deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value ?? 0
     }

@@ -41,6 +41,8 @@ Use the sun icon in the menu bar. **Displays** selects all monitors or one named
 
 **New Coast**, **Enter Seed…** and **Copy Seed** control the landscape. Try **8316** for an elevated archipelago or **7210** for a beach cove. A fresh installation chooses a random unsigned 64-bit seed. The app remembers its last seed, display, quality and pause state.
 
+**Efficiency Mode** shows the first frame while the Mac renders a 12-second, 30 fps movie of the coast. The wallpaper then loops the cached video and releases the live Metal renderer. Movies follow the display aspect ratio and Render Quality setting. They target at least 1080 pixels on the short edge and fit within the H.264 limit of 4096 × 2304 in either orientation. Displays with matching settings share one movie. The app remembers Efficiency Mode between launches. Turn it off to resume live rendering.
+
 **Camera Speed** controls how quickly the camera moves along its path. **Subtle** is the default. **Slow**, **Medium** and **Fast** move at 2×, 4× and 8× that pace. The app remembers your selection.
 
 ## Apple TV

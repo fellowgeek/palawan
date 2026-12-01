@@ -4,84 +4,8 @@ import CoastRenderer
 import Metal
 import OSLog
 import UIKit
-import VideoToolbox
 
 private let movieLog = Logger(subsystem: "dev.palawan.fellowgeek.tv", category: "Movie")
-
-private enum GenerationUpdate {
-    case started
-    case preview(CGImage)
-    case progress(Float)
-}
-
-private struct CoastMovie: Equatable {
-    let seed: UInt64
-    let height: Int
-    var width: Int { height * 16 / 9 }
-    static let duration = 12
-    static let fps = 30
-
-    /// A versioned, size-bounded cache. The shared exporter publishes each completed file atomically.
-    func prepare(update: @escaping @MainActor @Sendable (GenerationUpdate) -> Void) async throws -> AVURLAsset {
-        let files = FileManager.default
-        let folder = try files.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-            .appendingPathComponent("PalawanLoops-v1", isDirectory: true)
-        try files.createDirectory(at: folder, withIntermediateDirectories: true)
-        let url = folder.appendingPathComponent("\(seed)-\(width)x\(height)-\(Self.duration)s-\(Self.fps)fps.mp4")
-        let began = CACurrentMediaTime()
-        if files.fileExists(atPath: url.path), let cached = try? await checkedAsset(at: url) {
-            try Task.checkCancellation()
-            try? files.setAttributes([.modificationDate: Date()], ofItemAtPath: url.path)
-            movieLog.notice("Cached movie ready in \(CACurrentMediaTime() - began) s, seed \(seed), \(width)×\(height)")
-            return cached
-        }
-        try Task.checkCancellation()
-        await update(.started)
-        guard let device = MTLCreateSystemDefaultDevice() else { throw RenderFailure("Metal is unavailable on this Apple TV.") }
-        let engine = try MetalCoast(device: device, enableRayTracing: false, quality: .balanced)
-        try Task.checkCancellation()
-        let world = Coastline(seed: seed)
-        let mesh = world.makeMesh()
-        try Task.checkCancellation()
-        let scene = try engine.prepare(coast: world, mesh: mesh)
-        try await engine.writeLoop(scene, start: 0, width: width, height: height, duration: Self.duration,
-                                   fps: Self.fps, to: url, firstFrame: { pixel in
-            var preview: CGImage?
-            if VTCreateCGImageFromCVPixelBuffer(pixel, options: nil, imageOut: &preview) == noErr, let preview {
-                DispatchQueue.main.async { update(.preview(preview)) }
-            }
-        }) { frame, total in
-            DispatchQueue.main.async { update(.progress(Float(frame) / Float(total))) }
-        }
-        let asset = try await checkedAsset(at: url)
-        try Task.checkCancellation()
-        // Only touch files in our private cache. A killed export can leave its hidden staging file here.
-        let entries = try files.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey])
-        let olderMovies = entries.filter { $0 != url && $0.pathExtension == "mp4" && !$0.lastPathComponent.hasPrefix(".") }
-            .sorted { lhs, rhs in
-                let left = try? lhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-                let right = try? rhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-                return (left ?? .distantPast) > (right ?? .distantPast)
-            }
-        for entry in olderMovies.dropFirst() { try? files.removeItem(at: entry) }
-        for entry in entries where entry.lastPathComponent.hasPrefix(".palawan-") {
-            let stamp = try? entry.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-            if let stamp, stamp.timeIntervalSinceNow < -86_400 { try? files.removeItem(at: entry) }
-        }
-        movieLog.notice("Generated \(width)×\(height), seed \(seed), \(Self.duration * Self.fps) frames in \(CACurrentMediaTime() - began) s")
-        return asset
-    }
-
-    private func checkedAsset(at url: URL) async throws -> AVURLAsset {
-        let asset = AVURLAsset(url: url)
-        let duration = try await asset.load(.duration)
-        let tracks = try await asset.loadTracks(withMediaType: .video)
-        guard duration == CMTime(value: Int64(Self.duration), timescale: 1), let track = tracks.first,
-              try await track.load(.naturalSize) == CGSize(width: width, height: height),
-              try await asset.load(.isPlayable) else { throw RenderFailure("The cached coast movie is incomplete.") }
-        return asset
-    }
-}
 
 final class CoastMovieView: UIView {
     override class var layerClass: AnyClass { AVPlayerLayer.self }
@@ -96,12 +20,13 @@ final class CoastMovieView: UIView {
     private var displayObservation: NSKeyValueObservation?
     private var completionObserver: NSObjectProtocol?
     private var lastLoopEnd: Double?
+    private var generated = false
     private var active = false
     private var paused = false
     var isReady: Bool { looper?.status == .ready }
 
     func select(seed: UInt64, height: Int) {
-        let next = CoastMovie(seed: seed, height: height)
+        let next = CoastMovie(seed: seed, width: height * 16 / 9, height: height, quality: .balanced, rayTracing: false)
         guard next != selection || looper == nil else { return }
         selection = next
         stopPlayer()
@@ -137,10 +62,13 @@ final class CoastMovieView: UIView {
         previous?.cancel()
         guard active, let selection else { return }
         onMessage?(nil)
-        let update: @MainActor @Sendable (GenerationUpdate) -> Void = { [weak self] change in
+        generated = false
+        let began = CACurrentMediaTime()
+        let update: @MainActor @Sendable (CoastMovie.Update) -> Void = { [weak self] change in
             guard let self, generation == id else { return }
             switch change {
             case .started:
+                generated = true
                 generationView.frame = bounds
                 generationView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
                 addSubview(generationView)
@@ -153,9 +81,17 @@ final class CoastMovieView: UIView {
             await previous?.value
             guard !Task.isCancelled else { return }
             do {
-                let asset = try await selection.prepare(update: update)
+                guard let device = MTLCreateSystemDefaultDevice() else { throw RenderFailure("Metal is unavailable on this Apple TV.") }
+                let folder = try CoastMovie.cacheDirectory(named: "PalawanLoops-v1")
+                let asset = try await selection.prepare(in: folder, device: device, update: update)
                 try Task.checkCancellation()
                 guard let self, generation == id else { return }
+                if generated {
+                    movieLog.notice("Generated \(selection.width)×\(selection.height), seed \(selection.seed), \(CoastMovie.duration * CoastMovie.fps) frames in \(CACurrentMediaTime() - began) s")
+                } else {
+                    movieLog.notice("Cached movie ready in \(CACurrentMediaTime() - began) s, seed \(selection.seed), \(selection.width)×\(selection.height)")
+                }
+                CoastMovie.trimCache(in: folder, keeping: [selection])
                 play(asset, selection: selection)
             } catch {
                 guard !Task.isCancelled, let self, generation == id else { return }

@@ -5,6 +5,7 @@ import CoastRenderer
 struct DesktopOptions {
     var seed: UInt64?
     var checking = false
+    var checkEfficiency = false
     var enableRayTracing = true
 
     init(_ arguments: [String]) throws {
@@ -15,6 +16,7 @@ struct DesktopOptions {
                 guard let text = args.popFirst(), let value = UInt64(text) else { throw RenderFailure("Use an unsigned 64-bit seed.") }
                 seed = value
             case "--check-desktop": checking = true
+            case "--check-efficiency": checking = true; checkEfficiency = true
             case "--raster": enableRayTracing = false
             case "-NSDocumentRevisionsDebugMode":
                 if args.first == "YES" || args.first == "NO" { args.removeFirst() }
@@ -37,7 +39,7 @@ func startWallpaper(_ options: DesktopOptions) {
 let args = Array(CommandLine.arguments.dropFirst())
 do {
     if args.contains("--help") || args.contains("-h") {
-        print("Palawan [--seed N] [--raster] [--check-desktop]\n\n" + CoastCLI.help)
+        print("Palawan [--seed N] [--raster] [--check-desktop | --check-efficiency]\n\n" + CoastCLI.help)
     } else if args.contains(where: { ["--render", "--image", "--video", "--export-obj"].contains($0) }) {
         try await CoastCLI.run(args)
     } else {

@@ -22,14 +22,14 @@ public enum RenderQuality: String, CaseIterable {
 
 /// The loop begins at the live frame. Independent wave modes make whole forward cycles,
 /// and the camera's two quadrature components return with the same velocity.
-struct FrameTiming {
+public struct FrameTiming {
     let camera: Double
     let motion: Double
     let lighting: Double
     let lateralOffset: Float
     let wavePhase: V4
 
-    init(seconds: Double, cameraSeconds: Double? = nil) {
+    public init(seconds: Double, cameraSeconds: Double? = nil) {
         camera = cameraSeconds ?? seconds
         motion = seconds
         lighting = seconds
@@ -37,11 +37,11 @@ struct FrameTiming {
         wavePhase = V4(Self.liveWaveTime(seconds), 0, 0, 0)
     }
 
-    init(start: Double, elapsed: Double, duration: Double) {
+    public init(start: Double, elapsed: Double, duration: Double, cameraSpeed: Double = 1) {
         let position = elapsed.truncatingRemainder(dividingBy: duration)
         let phase = 2 * Double.pi * position / duration
         motion = start + min(7, duration / (2 * .pi)) * sin(phase)
-        camera = motion
+        camera = start + (motion - start) * cameraSpeed
         lighting = start
         lateralOffset = Float(min(0.23, duration * 0.009) * (1 - cos(phase)))
         wavePhase = V4(Self.liveWaveTime(start), Float(position), Float(duration), 0)

@@ -21,6 +21,23 @@ enum RenderDetail: String, CaseIterable {
         case .native: return .greatestFiniteMagnitude
         }
     }
+
+    func pixelSize(for screen: NSScreen, lowPower: Bool) -> CGSize {
+        let size = screen.frame.size
+        let cap = longEdge(lowPower: lowPower)
+        let scale = min(screen.backingScaleFactor, cap / max(1, max(size.width, size.height)))
+        return CGSize(width: max(1, (size.width * scale).rounded()), height: max(1, (size.height * scale).rounded()))
+    }
+
+    func movieSize(for screen: NSScreen) -> (width: Int, height: Int) {
+        let size = pixelSize(for: screen, lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
+        let short = min(size.width, size.height), long = max(size.width, size.height)
+        let scale = min(max(1, 1080 / short), 4096 / long, 2304 / short)
+        // Round to an even H.264 dimension, including when the display is in portrait orientation.
+        func even(_ edge: CGFloat) -> Int { max(16, 2 * Int((edge * scale / 2).rounded())) }
+        return (even(size.width), even(size.height))
+    }
+
 }
 
 enum CameraSpeed: String, CaseIterable {
@@ -78,7 +95,22 @@ final class AnimationClock {
     }
 }
 
-private final class DesktopWindow: NSWindow {
+final class DesktopWindow: NSWindow {
+    init(screen: NSScreen) {
+        super.init(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) + 1)
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+        isOpaque = true
+        backgroundColor = .black
+        hasShadow = false
+        ignoresMouseEvents = true
+        hidesOnDeactivate = false
+        isReleasedWhenClosed = false
+        isExcludedFromWindowsMenu = true
+        animationBehavior = .none
+        title = "Palawan — \(screen.localizedName)"
+    }
+
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 }
@@ -100,18 +132,7 @@ final class WallpaperDisplay: NSObject, MTKViewDelegate {
         self.engine = engine
         self.scene = scene
         self.clock = clock
-        window = DesktopWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
-        window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) + 1)
-        window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
-        window.isOpaque = true
-        window.backgroundColor = .black
-        window.hasShadow = false
-        window.ignoresMouseEvents = true
-        window.hidesOnDeactivate = false
-        window.isReleasedWhenClosed = false
-        window.isExcludedFromWindowsMenu = true
-        window.animationBehavior = .none
-        window.title = "Palawan — \(screen.localizedName)"
+        window = DesktopWindow(screen: screen)
         view = MTKView(frame: NSRect(origin: .zero, size: screen.frame.size), device: engine.device)
         view.colorPixelFormat = MetalCoast.outputFormat
         view.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
@@ -129,10 +150,7 @@ final class WallpaperDisplay: NSObject, MTKViewDelegate {
     func configure(_ screen: NSScreen, detail: RenderDetail) {
         window.setFrame(screen.frame, display: true)
         let lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
-        let size = screen.frame.size
-        let cap = detail.longEdge(lowPower: lowPower)
-        let scale = min(screen.backingScaleFactor, cap / max(1, max(size.width, size.height)))
-        let pixels = CGSize(width: max(1, (size.width * scale).rounded()), height: max(1, (size.height * scale).rounded()))
+        let pixels = detail.pixelSize(for: screen, lowPower: lowPower)
         if view.drawableSize != pixels { view.drawableSize = pixels }
         view.preferredFramesPerSecond = lowPower ? 12 : (detail == .native ? 15 : 24)
     }

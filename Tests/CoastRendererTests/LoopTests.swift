@@ -4,6 +4,17 @@ import XCTest
 @testable import CoastRenderer
 
 final class LoopTests: XCTestCase {
+    func testLoopCameraSpeedPreservesWaterTimingAndWrapsAtTheOpeningFrame() {
+        let start = 24.0, duration = 12.0
+        let regular = FrameTiming(start: start, elapsed: 3, duration: duration)
+        let fast = FrameTiming(start: start, elapsed: 3, duration: duration, cameraSpeed: 8)
+        XCTAssertEqual(fast.camera - start, (regular.camera - start) * 8, accuracy: 1e-10)
+        XCTAssertEqual(regular.wavePhase, fast.wavePhase)
+        XCTAssertEqual(regular.motion, fast.motion)
+        let wrapped = FrameTiming(start: start, elapsed: duration, duration: duration, cameraSpeed: 8)
+        XCTAssertEqual(wrapped.camera, start)
+    }
+
     func testDefaultWaterUsesRasterOnOlderAppleGPUs() throws {
         guard let device = MTLCreateSystemDefaultDevice(), device.supportsFamily(.apple1), !device.supportsFamily(.apple9) else {
             throw XCTSkip("Requires an Apple GPU that predates hardware ray tracing.")

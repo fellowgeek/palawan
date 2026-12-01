@@ -6,7 +6,7 @@ import Metal
 
 extension MetalCoast {
     public func writeLoop(_ scene: RenderedCoast, start: Double, width: Int, height: Int,
-                          duration: Int, fps: Int, to url: URL, firstFrame: ((CVPixelBuffer) -> Void)? = nil,
+                          duration: Int, fps: Int, to url: URL, cameraSpeed: Double = 1, firstFrame: ((CVPixelBuffer) -> Void)? = nil,
                           progress: (Int, Int) -> Void) async throws {
         guard min(width, height) >= 16, max(width, height) <= 4096, min(width, height) <= 2304,
               width.isMultiple(of: 2), height.isMultiple(of: 2) else {
@@ -68,7 +68,7 @@ extension MetalCoast {
                 guard result == kCVReturnSuccess, let texture = newTexture, let output = CVMetalTextureGetTexture(texture),
                       let command = queue.makeCommandBuffer() else { throw RenderFailure("Could not bind the video frame to Metal.") }
                 let stamp = CMTime(value: Int64(index), timescale: Int32(fps))
-                let timing = FrameTiming(start: start, elapsed: Double(index) / Double(fps), duration: Double(duration))
+                let timing = FrameTiming(start: start, elapsed: Double(index) / Double(fps), duration: Double(duration), cameraSpeed: cameraSpeed)
                 try encode(scene, timing: timing, targets: targets, output: output, command: command)
                 command.commit()
                 withExtendedLifetime(texture) { command.waitUntilCompleted() }

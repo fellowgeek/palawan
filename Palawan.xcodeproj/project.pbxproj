@@ -10,6 +10,7 @@
 		971E00000000000000000001 /* DesktopApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000011 /* DesktopApp.swift */; };
 		971E00000000000000000002 /* SaveImageMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000012 /* SaveImageMenu.swift */; };
 		971E00000000000000000003 /* WallpaperDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000013 /* WallpaperDisplay.swift */; };
+		971E00000000000000000E01 /* MovieWallpaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000E02 /* MovieWallpaper.swift */; };
 		971E00000000000000000004 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000014 /* main.swift */; };
 		971E00000000000000000005 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000015 /* main.swift */; };
 		971E00000000000000000006 /* ASSETS.md in Resources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000017 /* ASSETS.md */; };
@@ -33,6 +34,7 @@
 		971E00000000000000000011 /* DesktopApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopApp.swift; sourceTree = "<group>"; };
 		971E00000000000000000012 /* SaveImageMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveImageMenu.swift; sourceTree = "<group>"; };
 		971E00000000000000000013 /* WallpaperDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperDisplay.swift; sourceTree = "<group>"; };
+		971E00000000000000000E02 /* MovieWallpaper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovieWallpaper.swift; sourceTree = "<group>"; };
 		971E00000000000000000014 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		971E00000000000000000015 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		971E00000000000000000016 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -109,6 +111,7 @@
 				971E00000000000000000011 /* DesktopApp.swift */,
 				971E00000000000000000012 /* SaveImageMenu.swift */,
 				971E00000000000000000013 /* WallpaperDisplay.swift */,
+				971E00000000000000000E02 /* MovieWallpaper.swift */,
 				971E00000000000000000014 /* main.swift */,
 			);
 			path = Palawan;
@@ -322,6 +325,7 @@
 				971E00000000000000000001 /* DesktopApp.swift in Sources */,
 				971E00000000000000000002 /* SaveImageMenu.swift in Sources */,
 				971E00000000000000000003 /* WallpaperDisplay.swift in Sources */,
+				971E00000000000000000E01 /* MovieWallpaper.swift in Sources */,
 				971E00000000000000000004 /* main.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

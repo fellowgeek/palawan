@@ -8,6 +8,10 @@ import UniformTypeIdentifiers
 extension MetalCoast {
     public func capture(_ scene: RenderedCoast, seconds: Double, cameraSeconds: Double? = nil,
                         width: Int, height: Int, to url: URL) throws {
+        try capture(scene, timing: FrameTiming(seconds: seconds, cameraSeconds: cameraSeconds), width: width, height: height, to: url)
+    }
+
+    public func capture(_ scene: RenderedCoast, timing: FrameTiming, width: Int, height: Int, to url: URL) throws {
         let file = try MediaExport(to: url, extension: "png")
         defer { file.cleanUp() }
         guard (16...8192).contains(width), (16...8192).contains(height) else {
@@ -23,7 +27,7 @@ extension MetalCoast {
               let buffer = device.makeBuffer(length: rowStride * height, options: .storageModeShared) else {
             throw RenderFailure("Could not allocate the capture buffer.")
         }
-        try encode(scene, seconds: seconds, cameraSeconds: cameraSeconds, targets: targets, output: output, command: command)
+        try encode(scene, timing: timing, targets: targets, output: output, command: command)
         guard let blit = command.makeBlitCommandEncoder() else { throw RenderFailure("Could not read back the rendered frame.") }
         blit.copy(from: output, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
                   sourceSize: MTLSize(width: width, height: height, depth: 1), to: buffer, destinationOffset: 0,
@@ -41,8 +45,8 @@ extension MetalCoast {
               let dest = CGImageDestinationCreateWithURL(file.staging as CFURL, UTType.png.identifier as CFString, 1, nil) else {
             throw RenderFailure("Could not create a PNG at \(url.path).")
         }
-        var note = "Palawan · seed \(scene.coast.seed) · \(seconds) s · \(quality.rawValue)"
-        if let cameraSeconds, cameraSeconds != seconds { note += " · camera \(cameraSeconds) s" }
+        var note = "Palawan · seed \(scene.coast.seed) · \(timing.motion) s · \(quality.rawValue)"
+        if timing.camera != timing.motion { note += " · camera \(timing.camera) s" }
         let properties: [CFString: Any] = [kCGImagePropertyPNGDictionary: [kCGImagePropertyPNGDescription: note]]
         CGImageDestinationAddImage(dest, image, properties as CFDictionary)
         if !CGImageDestinationFinalize(dest) { throw RenderFailure("Could not finish writing \(url.path).") }

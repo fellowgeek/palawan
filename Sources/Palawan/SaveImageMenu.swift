@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 
 struct WallpaperSnapshot {
     let coast: Coastline
-    let time: AnimationClock.Time
+    let timing: FrameTiming
     let pixels: CGSize
     let device: MTLDevice
     let allowRays: Bool
@@ -57,7 +57,7 @@ final class SaveImageMenu: NSObject, NSMenuItemValidation {
                 try Task.checkCancellation()
                 let engine = try MetalCoast(device: view.device, enableRayTracing: view.allowRays, quality: .high)
                 let scene = try engine.prepare(coast: view.coast, mesh: view.coast.makeMesh())
-                try engine.capture(scene, seconds: view.time.scene, cameraSeconds: view.time.camera,
+                try engine.capture(scene, timing: view.timing,
                                    width: width, height: height, to: url)
             }
             await MainActor.run {

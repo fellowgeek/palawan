@@ -136,6 +136,10 @@ public final class MetalCoast {
         return try device.makeLibrary(source: String(contentsOf: source, encoding: .utf8), options: options)
     }
 
+    public static func supportsCoastRayTracing(on device: MTLDevice) -> Bool {
+        device.supportsFamily(.apple9) && device.supportsRaytracing && device.supportsRaytracingFromRender
+    }
+
     public init(device: MTLDevice, enableRayTracing: Bool = true, quality: RenderQuality = .high) throws {
         self.quality = quality
         self.device = device
@@ -190,8 +194,7 @@ public final class MetalCoast {
         cloudKernel = try device.makeComputePipelineState(function: function("bakeClouds"))
         // Older Apple GPUs expose the ray-tracing API through software traversal.
         // The coast's ray workload requires the hardware acceleration introduced in Apple GPU family 9.
-        if quality != .low && enableRayTracing && device.supportsFamily(.apple9) &&
-            device.supportsRaytracing && device.supportsRaytracingFromRender {
+        if quality != .low && enableRayTracing && Self.supportsCoastRayTracing(on: device) {
             traceKernel = try device.makeComputePipelineState(function: function("bakeIrradiance"))
             tracedLand = try pipeline("Indirectly lit coast", vertex: "litLandVertex", fragment: "landFragment", color: .rgba16Float, depth: .depth32Float, samples: samples)
             tracedOcean = try pipeline("Dielectric water rays", vertex: "screenVertex", fragment: "tracedWaterFragment", color: Self.outputFormat, depth: .invalid)
