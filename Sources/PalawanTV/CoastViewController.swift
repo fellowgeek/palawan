@@ -7,7 +7,11 @@ import UIKit
 private let log = Logger(subsystem: "dev.palawan.fellowgeek.tv", category: "Renderer")
 
 final class CoastViewController: UIViewController, MTKViewDelegate {
-    private let metalView = MTKView()
+    private let movie: CoastMovieView? = CommandLine.arguments.contains("--live") ? nil : CoastMovieView()
+    private lazy var metalView = MTKView()
+    private var seed: UInt64 = 0
+    private var hasCoast: Bool { movie?.isReady ?? (coast != nil) }
+    private var heights: [Int] { movie == nil ? [720, 1080, 2160] : [1080, 2160] }
     private let status = UILabel()
     private let generator = DispatchQueue(label: "PalawanTV.coast", qos: .userInitiated)
     private let inFlight = DispatchSemaphore(value: 2)
@@ -17,7 +21,7 @@ final class CoastViewController: UIViewController, MTKViewDelegate {
     private var engine: MetalCoast?
     private var coast: RenderedCoast?
     private var targets: FrameTargets?
-    private var renderHeight = 1080
+    private var renderHeight = 720
     private var active = false
     private var paused = false
     private var loading = false
@@ -27,17 +31,24 @@ final class CoastViewController: UIViewController, MTKViewDelegate {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
-        metalView.device = MTLCreateSystemDefaultDevice()
-        metalView.colorPixelFormat = MetalCoast.outputFormat
-        (metalView.layer as? CAMetalLayer)?.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
-        metalView.preferredFramesPerSecond = 30
-        metalView.autoResizeDrawable = false
-        metalView.isPaused = true
-        metalView.accessibilityLabel = "Coast"
-        metalView.frame = view.bounds
-        metalView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        metalView.delegate = self
-        view.addSubview(metalView)
+        if let movie {
+            movie.frame = view.bounds
+            movie.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            movie.onMessage = { [weak self] text in self?.status.text = text }
+            view.addSubview(movie)
+        } else {
+            metalView.device = MTLCreateSystemDefaultDevice()
+            metalView.colorPixelFormat = MetalCoast.outputFormat
+            (metalView.layer as? CAMetalLayer)?.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
+            metalView.preferredFramesPerSecond = 30
+            metalView.autoResizeDrawable = false
+            metalView.isPaused = true
+            metalView.accessibilityLabel = "Coast"
+            metalView.frame = view.bounds
+            metalView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            metalView.delegate = self
+            view.addSubview(metalView)
+        }
 
         status.textColor = .white
         status.numberOfLines = 0
@@ -61,7 +72,7 @@ final class CoastViewController: UIViewController, MTKViewDelegate {
         }
         let defaults = UserDefaults.standard
         let requestedHeight = defaults.integer(forKey: "renderHeight")
-        if [720, 1080, 2160].contains(requestedHeight) { renderHeight = requestedHeight }
+        renderHeight = heights.contains(requestedHeight) ? requestedHeight : heights[0]
         let seed = defaults.string(forKey: "coastSeed").flatMap(UInt64.init)
             ?? defaults.string(forKey: "lastCoastSeed").flatMap(UInt64.init) ?? UInt64.random(in: .min ... .max)
         generate(seed)
@@ -69,6 +80,7 @@ final class CoastViewController: UIViewController, MTKViewDelegate {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        guard movie == nil else { return }
         let bounds = metalView.bounds
         guard bounds.height > 0, bounds.width > 0 else { return }
         let height = min(CGFloat(renderHeight), bounds.height * (view.window?.screen.scale ?? traitCollection.displayScale))
@@ -77,6 +89,13 @@ final class CoastViewController: UIViewController, MTKViewDelegate {
     }
 
     private func generate(_ seed: UInt64) {
+        self.seed = seed
+        if let movie {
+            paused = false
+            movie.setPaused(false)
+            movie.select(seed: seed, height: renderHeight)
+            return
+        }
         guard !loading else { return }
         guard let device = metalView.device else { fail("Metal is unavailable on this Apple TV."); return }
         loading = true
@@ -109,7 +128,7 @@ final class CoastViewController: UIViewController, MTKViewDelegate {
 
     func setActive(_ active: Bool) {
         self.active = active
-        syncPlayback()
+        if let movie { movie.setActive(active) } else { syncPlayback() }
     }
 
     private func syncPlayback() {
@@ -124,24 +143,26 @@ final class CoastViewController: UIViewController, MTKViewDelegate {
     }
 
     @objc private func togglePause() {
-        guard coast != nil else { return }
+        guard hasCoast else { return }
         paused.toggle()
         status.text = paused ? "Paused" : nil
-        syncPlayback()
+        if let movie { movie.setPaused(paused) } else { syncPlayback() }
     }
 
     @objc private func showOptions() {
         guard !loading, presentedViewController == nil else { return }
-        let options = UIAlertController(title: "Palawan", message: coast.map { "Seed \($0.coast.seed)" }, preferredStyle: .actionSheet)
+        let options = UIAlertController(title: "Palawan", message: "Seed \(seed)", preferredStyle: .actionSheet)
         options.addAction(UIAlertAction(title: "New Coast", style: .default) { _ in self.generate(UInt64.random(in: .min ... .max)) })
-        if coast != nil {
+        if hasCoast {
             options.addAction(UIAlertAction(title: paused ? "Resume" : "Pause", style: .default) { _ in self.togglePause() })
         }
-        for height in [720, 1080, 2160] {
+        for height in heights {
             let title = height == 2160 ? "4K" : "\(height)p"
             options.addAction(UIAlertAction(title: height == renderHeight ? "\(title) ✓" : title, style: .default) { _ in
+                guard height != self.renderHeight else { return }
                 self.renderHeight = height
                 UserDefaults.standard.set(height, forKey: "renderHeight")
+                if self.movie != nil { self.generate(self.seed); return }
                 self.view.setNeedsLayout()
                 self.view.layoutIfNeeded()
                 if self.paused && self.active { self.metalView.draw() }
@@ -188,7 +209,7 @@ final class CoastViewController: UIViewController, MTKViewDelegate {
             }
             guard let targets else { throw RenderFailure("Could not allocate the coast buffers.") }
             let time = elapsed + (anchor.map { CACurrentMediaTime() - $0 } ?? 0)
-            try engine.encode(coast, seconds: time, targets: targets, output: drawable.texture, command: command)
+            try engine.encodeAmbient(coast, seconds: time, targets: targets, output: drawable.texture, command: command)
             command.present(drawable)
             command.addCompletedHandler { [weak self, inFlight, benchmarking] completed in
                 let now = CACurrentMediaTime()

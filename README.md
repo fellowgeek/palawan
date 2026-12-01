@@ -47,15 +47,17 @@ Use the sun icon in the menu bar. **Displays** selects all monitors or one named
 
 Open the **Palawan TV** scheme in Xcode, choose an Apple TV 4K simulator and press **⌘R**. To run on a paired Apple TV, select your development team for the **PalawanTV** target and choose the device. The app targets tvOS 16 or later.
 
-The coast fills the TV while the app is open. Press the Siri Remote clickpad to choose **New Coast** or change the render resolution. **Play/Pause** freezes and resumes the animation. The app remembers the last coast and resolution. It defaults to 1080p, Balanced quality and a 30 FPS target. Water uses the shared raster reflection and refraction passes.
+On first launch, the TV generates a local **1920 × 1080, 30 FPS** H.264 movie. Its first frame appears beneath **Generating the coast** while the remaining frames render. Once ready, the native video player repeats the 12-second loop. The TV caches the two most recent movies by seed and resolution and can reopen them without rendering.
 
-To repeat a timing run, add the following launch arguments in **Product → Scheme → Edit Scheme → Run → Arguments**. Use the same seed when comparing resolutions.
+Press the Siri Remote clickpad for **New Coast** or the 1080p and 4K movie options. **Play/Pause** freezes and resumes playback. The app remembers the last coast and resolution.
+
+To repeat a timing run, add the following launch arguments under **Product → Scheme → Edit Scheme → Run → Arguments**. The Xcode console reports generation or cache-load time and the wall-clock interval between loop completions. It includes dropped-frame counts when the player supplies them.
 
 ```text
 --benchmark -coastSeed 8316 -renderHeight 1080
 ```
 
-Choose 720, 1080 or 2160 for the render height. A 4K display or simulator is required for a 2160p drawable. The Xcode console prints the actual dimensions, completed frames per second and 95th-percentile frame interval over 20 seconds after a three-second warm-up. It also reports mean GPU time when Metal supplies timestamps. Run the same benchmark on a physical Apple TV for device-specific timings.
+Add `--live` to compare continuous Metal rendering at 720p, 1080p or 2160p. This mode updates the camera, opaque landscape and reflection twice per second and targets 30 FPS for the water. After a three-second warm-up, it samples Metal command completions over 20 seconds and reports FPS and the 95th-percentile frame interval.
 
 ## Command line
 

@@ -22,6 +22,8 @@
 		971E0000000000000000000D /* ASSETS.md in Resources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000017 /* ASSETS.md */; };
 		971E0000000000000000000E /* FrameBenchmark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E0000000000000000001F /* FrameBenchmark.swift */; };
 		971E00000000000000000A02 /* RemoteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000A01 /* RemoteTests.swift */; };
+		971E00000000000000000B01 /* CoastMovieView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000B02 /* CoastMovieView.swift */; };
+		971E00000000000000000B03 /* CoastGenerationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000B04 /* CoastGenerationView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -42,6 +44,8 @@
 		971E0000000000000000001E /* PalawanTV.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PalawanTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		971E00000000000000000A01 /* RemoteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteTests.swift; sourceTree = "<group>"; };
 		971E00000000000000000A03 /* PalawanTVUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PalawanTVUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		971E00000000000000000B02 /* CoastMovieView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoastMovieView.swift; sourceTree = "<group>"; };
+		971E00000000000000000B04 /* CoastGenerationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoastGenerationView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -139,6 +143,8 @@
 				971E0000000000000000001C /* TVApp.swift */,
 				971E0000000000000000001D /* CoastViewController.swift */,
 				971E0000000000000000001F /* FrameBenchmark.swift */,
+				971E00000000000000000B02 /* CoastMovieView.swift */,
+				971E00000000000000000B04 /* CoastGenerationView.swift */,
 			);
 			path = PalawanTV;
 			sourceTree = "<group>";
@@ -325,6 +331,8 @@
 				971E0000000000000000000A /* TVApp.swift in Sources */,
 				971E0000000000000000000B /* CoastViewController.swift in Sources */,
 				971E0000000000000000000E /* FrameBenchmark.swift in Sources */,
+				971E00000000000000000B01 /* CoastMovieView.swift in Sources */,
+				971E00000000000000000B03 /* CoastGenerationView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

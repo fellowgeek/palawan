@@ -1,10 +1,30 @@
 import XCTest
 
 final class RemoteTests: XCTestCase {
+    func testMoviePlaysAt1080pAndReopensFromCache() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-coastSeed", "7210", "-renderHeight", "720"]
+        app.launch()
+        let movie = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Coast")).firstMatch
+        XCTAssertTrue(movie.waitForExistence(timeout: 120))
+        XCTAssertEqual(movie.value as? String, "Seed 7210, 1080p")
+        XCUIRemote.shared.press(.playPause)
+        XCTAssertTrue(app.staticTexts["Paused"].waitForExistence(timeout: 5))
+        XCUIRemote.shared.press(.playPause)
+        XCTAssertTrue(app.staticTexts["Paused"].waitForNonExistence(timeout: 5))
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(movie.waitForExistence(timeout: 5))
+        XCUIRemote.shared.press(.select)
+        XCTAssertTrue(app.buttons.matching(identifier: "1080p ✓").firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons.matching(identifier: "720p").firstMatch.exists)
+    }
+
     func testPauseResolutionAndNewCoast() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-coastSeed", "8316", "-renderHeight", "1080"]
+        app.launchArguments = ["--live", "-coastSeed", "8316", "-renderHeight", "1080"]
         app.launch()
         let coast = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Coast")).firstMatch
         XCTAssertTrue(coast.waitForExistence(timeout: 30))

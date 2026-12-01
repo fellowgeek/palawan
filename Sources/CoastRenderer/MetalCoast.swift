@@ -89,6 +89,8 @@ public final class FrameTargets {
     public let width: Int, height: Int
     fileprivate let opaque, depth, mirror, mirrorDepth: MTLTexture
     fileprivate let multisampledCoast: MTLTexture?
+    fileprivate weak var backdropScene: RenderedCoast?
+    fileprivate var backdropTime: Double?
 
     public init(device: MTLDevice, width: Int, height: Int, tracesWater: Bool = false, quality: RenderQuality = .high) throws {
         self.width = width
@@ -264,12 +266,22 @@ public final class MetalCoast {
                    targets: targets, output: output, command: command)
     }
 
+    /// The ambient camera moves on a ten-minute orbit. Sample its land and reflection
+    /// together at 2 Hz and animate the waves against that same projection every frame.
+    public func encodeAmbient(_ scene: RenderedCoast, seconds: Double, targets: FrameTargets,
+                              output: MTLTexture, command: MTLCommandBuffer) throws {
+        let backdropTime = floor(seconds * 2) / 2
+        try encode(scene, timing: FrameTiming(seconds: seconds), targets: targets,
+                   output: output, command: command, backdropTime: backdropTime)
+    }
+
     func encode(_ scene: RenderedCoast, timing: FrameTiming, targets: FrameTargets,
-                output: MTLTexture, command: MTLCommandBuffer) throws {
-        var frame = Frame(scene.coast, timing: timing, aspect: Float(targets.width) / Float(targets.height),
+                output: MTLTexture, command: MTLCommandBuffer, backdropTime: Double? = nil) throws {
+        let backdrop = backdropTime.map { FrameTiming(seconds: $0) } ?? timing
+        var frame = Frame(scene.coast, timing: backdrop, aspect: Float(targets.width) / Float(targets.height),
                           skySun: daylight.sun, indirect: scene.rays != nil)
         try scene.waves.update(phase: timing.wavePhase, command: command, kernels: waveKernels)
-        let interval = floor(timing.lighting / 8)
+        let interval = floor(backdrop.lighting / 8)
         if scene.shadowInterval != interval {
             let desc = MTLRenderPassDescriptor()
             desc.depthAttachment.texture = scene.shadow
@@ -294,11 +306,15 @@ public final class MetalCoast {
                 try drawLand(scene, frame: &chart, color: scene.bed, depth: scene.bedDepth, command: command)
             }
         }
-        if scene.rays == nil {
-            var reflected = frame.reflected
-            try drawLand(scene, frame: &reflected, color: targets.mirror, depth: targets.mirrorDepth, command: command)
+        if backdropTime == nil || targets.backdropTime != backdropTime || targets.backdropScene !== scene {
+            if scene.rays == nil {
+                var reflected = frame.reflected
+                try drawLand(scene, frame: &reflected, color: targets.mirror, depth: targets.mirrorDepth, command: command)
+            }
+            try drawLand(scene, frame: &frame, color: targets.opaque, depth: targets.depth,
+                         multisample: targets.multisampledCoast, command: command)
         }
-        try drawLand(scene, frame: &frame, color: targets.opaque, depth: targets.depth, multisample: targets.multisampledCoast, command: command)
+        frame.eyeTime.w = Float(timing.motion)
         let desc = MTLRenderPassDescriptor()
         desc.colorAttachments[0].texture = output
         desc.colorAttachments[0].loadAction = .dontCare
@@ -325,6 +341,8 @@ public final class MetalCoast {
         encoder.setFragmentTexture(reef, index: 8)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         encoder.endEncoding()
+        targets.backdropScene = scene
+        targets.backdropTime = backdropTime
         scene.shadowInterval = interval
     }
 

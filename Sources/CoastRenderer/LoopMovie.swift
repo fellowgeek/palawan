@@ -6,7 +6,8 @@ import Metal
 
 extension MetalCoast {
     public func writeLoop(_ scene: RenderedCoast, start: Double, width: Int, height: Int,
-                          duration: Int, fps: Int, to url: URL, progress: (Int, Int) -> Void) async throws {
+                          duration: Int, fps: Int, to url: URL, firstFrame: ((CVPixelBuffer) -> Void)? = nil,
+                          progress: (Int, Int) -> Void) async throws {
         guard min(width, height) >= 16, max(width, height) <= 4096, min(width, height) <= 2304,
               width.isMultiple(of: 2), height.isMultiple(of: 2) else {
             throw RenderFailure("H.264 needs even dimensions from 16 pixels up to 4096 × 2304 in either orientation.")
@@ -72,6 +73,7 @@ extension MetalCoast {
                 command.commit()
                 withExtendedLifetime(texture) { command.waitUntilCompleted() }
                 if let error = command.error { throw error }
+                if index == 0 { firstFrame?(pixel) }
                 guard adaptor.append(pixel, withPresentationTime: stamp) else { throw writer.error ?? RenderFailure("Could not encode frame \(index).") }
             }
             if (index + 1).isMultiple(of: fps) { progress(index + 1, count) }
