@@ -2,6 +2,7 @@ import CoastCore
 import CoastRenderer
 import MetalKit
 import OSLog
+import SwiftUI
 import UIKit
 
 private let log = Logger(subsystem: "dev.palawan.fellowgeek.tv", category: "Renderer")
@@ -12,6 +13,7 @@ final class CoastViewController: UIViewController, MTKViewDelegate {
     private var seed: UInt64 = 0
     private var hasCoast: Bool { movie?.isReady ?? (coast != nil) }
     private var heights: [Int] { movie == nil ? [720, 1080, 2160] : [1080, 2160] }
+    private let clock = ClockOverlay()
     private let status = UILabel()
     private let generator = DispatchQueue(label: "PalawanTV.coast", qos: .userInitiated)
     private let inFlight = DispatchSemaphore(value: 2)
@@ -34,7 +36,11 @@ final class CoastViewController: UIViewController, MTKViewDelegate {
         if let movie {
             movie.frame = view.bounds
             movie.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            movie.onMessage = { [weak self] text in self?.status.text = text }
+            movie.onMessage = { [weak self] text in
+                guard let self else { return }
+                self.status.text = text
+                self.clock.showingCoast = self.active && self.hasCoast
+            }
             view.addSubview(movie)
         } else {
             metalView.device = MTLCreateSystemDefaultDevice()
@@ -50,6 +56,9 @@ final class CoastViewController: UIViewController, MTKViewDelegate {
             view.addSubview(metalView)
         }
 
+        clock.frame = view.bounds
+        clock.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(clock)
         status.textColor = .white
         status.numberOfLines = 0
         status.textAlignment = .center
@@ -128,10 +137,12 @@ final class CoastViewController: UIViewController, MTKViewDelegate {
 
     func setActive(_ active: Bool) {
         self.active = active
+        clock.showingCoast = active && hasCoast
         if let movie { movie.setActive(active) } else { syncPlayback() }
     }
 
     private func syncPlayback() {
+        clock.showingCoast = active && hasCoast
         let running = active && coast != nil && !paused
         if running != (anchor != nil) {
             let now = CACurrentMediaTime()
@@ -168,8 +179,23 @@ final class CoastViewController: UIViewController, MTKViewDelegate {
                 if self.paused && self.active { self.metalView.draw() }
             })
         }
+        options.addAction(UIAlertAction(title: "Clock & Date", style: .default) { _ in self.showClockSettings() })
         options.addAction(UIAlertAction(title: "Close", style: .cancel))
         present(options, animated: true)
+    }
+
+    private func showClockSettings() {
+        let panel = UIHostingController(rootView: ClockSettings { [weak self] in
+            self?.clock.refresh()
+            self?.dismiss(animated: true)
+        })
+        panel.modalPresentationStyle = .overFullScreen
+        panel.view.backgroundColor = .clear
+        if let menu = presentedViewController {
+            menu.dismiss(animated: true) { self.present(panel, animated: true) }
+        } else {
+            present(panel, animated: true)
+        }
     }
 
     private func fail(_ message: String) {

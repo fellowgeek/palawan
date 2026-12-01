@@ -49,7 +49,7 @@ Open the **Palawan TV** scheme in Xcode, choose an Apple TV 4K simulator and pre
 
 On first launch, the TV generates a local **1920 × 1080, 30 FPS** H.264 movie. Its first frame appears beneath **Generating the coast** while the remaining frames render. Once ready, the native video player repeats the 12-second loop. The TV caches the two most recent movies by seed and resolution and can reopen them without rendering.
 
-Press the Siri Remote clickpad for **New Coast** or the 1080p and 4K movie options. **Play/Pause** freezes and resumes playback. The app remembers the last coast and resolution.
+Press the Siri Remote clickpad for **New Coast** or the 1080p and 4K movie options. **Play/Pause** freezes and resumes playback. The app remembers the last coast and resolution. Under **Clock & Date**, enable the time and date independently and choose 12-hour (AM/PM) or 24-hour time. Both overlays are off on first launch. They follow the TV’s local clock and update during paused playback.
 
 To repeat a timing run, add the following launch arguments under **Product → Scheme → Edit Scheme → Run → Arguments**. The Xcode console reports generation or cache-load time and the wall-clock interval between loop completions. It includes dropped-frame counts when the player supplies them.
 

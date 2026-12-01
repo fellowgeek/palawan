@@ -24,6 +24,8 @@
 		971E00000000000000000A02 /* RemoteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000A01 /* RemoteTests.swift */; };
 		971E00000000000000000B01 /* CoastMovieView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000B02 /* CoastMovieView.swift */; };
 		971E00000000000000000B03 /* CoastGenerationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000B04 /* CoastGenerationView.swift */; };
+		971E00000000000000000D01 /* ClockOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000D02 /* ClockOverlay.swift */; };
+		971E00000000000000000D03 /* ClockSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000D04 /* ClockSettings.swift */; };
 		971E00000000000000000C01 /* TVAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000C02 /* TVAssets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -47,6 +49,8 @@
 		971E00000000000000000A03 /* PalawanTVUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PalawanTVUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		971E00000000000000000B02 /* CoastMovieView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoastMovieView.swift; sourceTree = "<group>"; };
 		971E00000000000000000B04 /* CoastGenerationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoastGenerationView.swift; sourceTree = "<group>"; };
+		971E00000000000000000D02 /* ClockOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockOverlay.swift; sourceTree = "<group>"; };
+		971E00000000000000000D04 /* ClockSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockSettings.swift; sourceTree = "<group>"; };
 		971E00000000000000000C02 /* TVAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = TVAssets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -148,6 +152,8 @@
 				971E0000000000000000001F /* FrameBenchmark.swift */,
 				971E00000000000000000B02 /* CoastMovieView.swift */,
 				971E00000000000000000B04 /* CoastGenerationView.swift */,
+				971E00000000000000000D02 /* ClockOverlay.swift */,
+				971E00000000000000000D04 /* ClockSettings.swift */,
 			);
 			path = PalawanTV;
 			sourceTree = "<group>";
@@ -337,6 +343,8 @@
 				971E0000000000000000000E /* FrameBenchmark.swift in Sources */,
 				971E00000000000000000B01 /* CoastMovieView.swift in Sources */,
 				971E00000000000000000B03 /* CoastGenerationView.swift in Sources */,
+				971E00000000000000000D01 /* ClockOverlay.swift in Sources */,
+				971E00000000000000000D03 /* ClockSettings.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -21,6 +21,70 @@ final class RemoteTests: XCTestCase {
         XCTAssertFalse(app.buttons.matching(identifier: "720p").firstMatch.exists)
     }
 
+    func testClockAndDateSettingsPersist() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-coastSeed", "7210", "-renderHeight", "1080"]
+        app.launch()
+        let movie = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Coast")).firstMatch
+        XCTAssertTrue(movie.waitForExistence(timeout: 120))
+        let time = app.staticTexts["coast.time"], date = app.staticTexts["coast.date"]
+        let hadTime = time.exists, hadDate = date.exists
+        let remote = XCUIRemote.shared
+
+        func toggleBoth() {
+            remote.press(.select)
+            let settings = app.buttons.matching(identifier: "Clock & Date").firstMatch
+            XCTAssertTrue(settings.waitForExistence(timeout: 5))
+            for _ in 0..<7 {
+                if settings.hasFocus { break }
+                remote.press(.down)
+            }
+            XCTAssertTrue(settings.hasFocus)
+            remote.press(.select)
+            let timeOption = app.descendants(matching: .any).matching(identifier: "settings.time").firstMatch
+            let dateOption = app.descendants(matching: .any).matching(identifier: "settings.date").firstMatch
+            XCTAssertTrue(timeOption.waitForExistence(timeout: 5))
+            XCTAssertTrue(timeOption.hasFocus)
+            remote.press(.select)
+            for _ in 0..<4 {
+                if dateOption.hasFocus { break }
+                remote.press(.down)
+            }
+            XCTAssertTrue(dateOption.hasFocus)
+            remote.press(.select)
+            remote.press(.menu)
+            XCTAssertTrue(timeOption.waitForNonExistence(timeout: 5))
+        }
+
+        toggleBoth()
+        XCTAssertEqual(time.exists, !hadTime)
+        XCTAssertEqual(date.exists, !hadDate)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(movie.waitForExistence(timeout: 6))
+        XCTAssertEqual(time.exists, !hadTime)
+        XCTAssertEqual(date.exists, !hadDate)
+        toggleBoth()
+        XCTAssertEqual(time.exists, hadTime)
+        XCTAssertEqual(date.exists, hadDate)
+    }
+
+    func testClockFormats() {
+        let app = XCUIApplication()
+        for use24Hours in [false, true] {
+            app.launchArguments = ["-coastSeed", "7210", "-renderHeight", "1080", "-coastShowsTime", "YES",
+                                   "-coastShowsDate", "NO", "-coastUses24Hours", use24Hours ? "YES" : "NO"]
+            app.launch()
+            let time = app.staticTexts["coast.time"]
+            XCTAssertTrue(time.waitForExistence(timeout: 120))
+            let pattern = use24Hours ? #"^([01][0-9]|2[0-3]):[0-5][0-9]$"# : #"^(1[0-2]|[1-9]):[0-5][0-9] [AP]M$"#
+            XCTAssertNotNil(time.label.range(of: pattern, options: .regularExpression))
+            XCTAssertFalse(app.staticTexts["coast.date"].exists)
+            app.terminate()
+        }
+    }
+
     func testPauseResolutionAndNewCoast() {
         continueAfterFailure = false
         let app = XCUIApplication()

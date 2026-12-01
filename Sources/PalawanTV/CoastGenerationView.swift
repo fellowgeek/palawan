@@ -43,11 +43,10 @@ final class CoastGenerationView: UIView {
         let left = max(safeAreaInsets.left, w * 0.07)
         let bottom = max(safeAreaInsets.bottom, h * 0.085)
         let size = max(20, h * 0.061)
-        let base = UIFont.systemFont(ofSize: size, weight: .medium)
-        title.font = base.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: size) } ?? base
+        title.font = .coastSerif(size: size, weight: .medium)
         let ruleY = h - bottom
         title.frame = CGRect(x: left, y: ruleY - size * 1.55, width: w - 2 * left, height: size * 1.3)
-        progress.frame = CGRect(x: left, y: ruleY, width: w * 0.145, height: max(2, h * 0.0025))
+        progress.frame = CGRect(x: left + size * 0.45, y: ruleY, width: w * 0.145, height: max(2, h * 0.0025))
     }
 
     func show(_ frame: CGImage) {
