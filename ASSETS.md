@@ -58,3 +58,7 @@ Create a high-detail color-and-alpha cutout texture for a photorealistic tropica
 ### Reef.jpg
 
 Square seamless, photorealistic physically based albedo material texture, perfectly orthographic view straight down on a four-metre patch of shallow Philippine limestone reef floor. Dense overlapping knobbly olive-brown and muted ochre coral heads, dark encrusting algae, grey coral rubble, a few pale bleached fragments and small natural sand gaps. Fine granular branching, brain-coral ridges and pitted microstructure. Neutral diffuse daylight as if the water and its color cast were removed. Earthy grey, olive, ochre, muted brown and bone colors. Truly full frame repeated texture, even scale edge to edge. No water surface, no blue tint, no caustics, no ripples, no fish, no horizon, no labels or frames. No starfish or prominent hero object.
+
+## Apple TV icon
+
+The layered Home Screen icon uses the archipelago at seed 8316 and time zero. The foreground follows the above-water silhouette of the first limestone island, including its leaves. A second render with that island removed supplies the scenery behind it during focus movement. The Top Shelf images use the full coast. The finished layers are in [the TV asset catalog](Packaging/TVAssets.xcassets).

@@ -24,6 +24,7 @@
 		971E00000000000000000A02 /* RemoteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000A01 /* RemoteTests.swift */; };
 		971E00000000000000000B01 /* CoastMovieView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000B02 /* CoastMovieView.swift */; };
 		971E00000000000000000B03 /* CoastGenerationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000B04 /* CoastGenerationView.swift */; };
+		971E00000000000000000C01 /* TVAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000C02 /* TVAssets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -46,6 +47,7 @@
 		971E00000000000000000A03 /* PalawanTVUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PalawanTVUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		971E00000000000000000B02 /* CoastMovieView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoastMovieView.swift; sourceTree = "<group>"; };
 		971E00000000000000000B04 /* CoastGenerationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoastGenerationView.swift; sourceTree = "<group>"; };
+		971E00000000000000000C02 /* TVAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = TVAssets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -120,6 +122,7 @@
 			isa = PBXGroup;
 			children = (
 				971E0000000000000000001A /* Assets.xcassets */,
+				971E00000000000000000C02 /* TVAssets.xcassets */,
 				971E0000000000000000001B /* DesktopSigning.xcconfig */,
 				971E00000000000000000016 /* Info.plist */,
 			);
@@ -299,6 +302,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				971E0000000000000000000D /* ASSETS.md in Resources */,
+				971E00000000000000000C01 /* TVAssets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -518,6 +522,7 @@
 		971E00000000000000000096 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = Coast;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -536,6 +541,7 @@
 		971E00000000000000000097 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = Coast;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
