@@ -18,6 +18,7 @@ final class RemoteTests: XCTestCase {
         XCTAssertTrue(movie.waitForExistence(timeout: 5))
         XCUIRemote.shared.press(.select)
         XCTAssertTrue(app.buttons.matching(identifier: "1080p ✓").firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Seed 7210"].exists)
         XCTAssertFalse(app.buttons.matching(identifier: "720p").firstMatch.exists)
     }
 

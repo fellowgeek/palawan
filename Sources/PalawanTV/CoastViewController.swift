@@ -162,7 +162,7 @@ final class CoastViewController: UIViewController, MTKViewDelegate {
 
     @objc private func showOptions() {
         guard !loading, presentedViewController == nil else { return }
-        let options = UIAlertController(title: "Palawan", message: "Seed \(seed)", preferredStyle: .actionSheet)
+        let options = UIAlertController(title: "Palawan", message: nil, preferredStyle: .actionSheet)
         options.addAction(UIAlertAction(title: "New Coast", style: .default) { _ in self.generate(UInt64.random(in: .min ... .max)) })
         if hasCoast {
             options.addAction(UIAlertAction(title: paused ? "Resume" : "Pause", style: .default) { _ in self.togglePause() })
