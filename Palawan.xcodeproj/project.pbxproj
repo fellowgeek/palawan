@@ -16,6 +16,12 @@
 		971E00000000000000000007 /* PalawanKit in Frameworks */ = {isa = PBXBuildFile; productRef = 971E00000000000000000061 /* PalawanKit */; };
 		971E00000000000000000008 /* PalawanKit in Frameworks */ = {isa = PBXBuildFile; productRef = 971E00000000000000000062 /* PalawanKit */; };
 		971E00000000000000000009 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 971E0000000000000000001A /* Assets.xcassets */; };
+		971E0000000000000000000A /* TVApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E0000000000000000001C /* TVApp.swift */; };
+		971E0000000000000000000B /* CoastViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E0000000000000000001D /* CoastViewController.swift */; };
+		971E0000000000000000000C /* PalawanScenery in Frameworks */ = {isa = PBXBuildFile; productRef = 971E00000000000000000063 /* PalawanScenery */; };
+		971E0000000000000000000D /* ASSETS.md in Resources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000017 /* ASSETS.md */; };
+		971E0000000000000000000E /* FrameBenchmark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E0000000000000000001F /* FrameBenchmark.swift */; };
+		971E00000000000000000A02 /* RemoteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000A01 /* RemoteTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -30,6 +36,12 @@
 		971E00000000000000000019 /* palawan-cli */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "palawan-cli"; sourceTree = BUILT_PRODUCTS_DIR; };
 		971E0000000000000000001A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		971E0000000000000000001B /* DesktopSigning.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = DesktopSigning.xcconfig; sourceTree = "<group>"; };
+		971E0000000000000000001C /* TVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVApp.swift; sourceTree = "<group>"; };
+		971E0000000000000000001D /* CoastViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoastViewController.swift; sourceTree = "<group>"; };
+		971E0000000000000000001F /* FrameBenchmark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameBenchmark.swift; sourceTree = "<group>"; };
+		971E0000000000000000001E /* PalawanTV.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PalawanTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		971E00000000000000000A01 /* RemoteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteTests.swift; sourceTree = "<group>"; };
+		971E00000000000000000A03 /* PalawanTVUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PalawanTVUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -49,6 +61,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		971E00000000000000000023 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				971E0000000000000000000C /* PalawanScenery in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -56,6 +76,7 @@
 			isa = PBXGroup;
 			children = (
 				971E00000000000000000032 /* Sources */,
+				971E00000000000000000A04 /* PalawanTVUITests */,
 				971E00000000000000000035 /* Packaging */,
 				971E00000000000000000017 /* ASSETS.md */,
 				971E00000000000000000036 /* Products */,
@@ -67,6 +88,7 @@
 			children = (
 				971E00000000000000000033 /* Palawan */,
 				971E00000000000000000034 /* PalawanCLI */,
+				971E00000000000000000037 /* PalawanTV */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -105,11 +127,50 @@
 			children = (
 				971E00000000000000000018 /* Palawan.app */,
 				971E00000000000000000019 /* palawan-cli */,
+				971E0000000000000000001E /* PalawanTV.app */,
+				971E00000000000000000A03 /* PalawanTVUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
+		971E00000000000000000037 /* PalawanTV */ = {
+			isa = PBXGroup;
+			children = (
+				971E0000000000000000001C /* TVApp.swift */,
+				971E0000000000000000001D /* CoastViewController.swift */,
+				971E0000000000000000001F /* FrameBenchmark.swift */,
+			);
+			path = PalawanTV;
+			sourceTree = "<group>";
+		};
+		971E00000000000000000A04 /* PalawanTVUITests */ = {
+			isa = PBXGroup;
+			children = (
+				971E00000000000000000A01 /* RemoteTests.swift */,
+			);
+			name = PalawanTVUITests;
+			path = Tests/PalawanTVUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
+
+/* Begin PBXContainerItemProxy section */
+		971E00000000000000000A06 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 971E00000000000000000050 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 971E00000000000000000043;
+			remoteInfo = PalawanTV;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		971E00000000000000000A07 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 971E00000000000000000043 /* PalawanTV */;
+			targetProxy = 971E00000000000000000A06 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXNativeTarget section */
 		971E00000000000000000041 /* Palawan */ = {
@@ -151,6 +212,39 @@
 			productReference = 971E00000000000000000019 /* palawan-cli */;
 			productType = "com.apple.product-type.tool";
 		};
+		971E00000000000000000043 /* PalawanTV */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 971E00000000000000000083 /* Build configuration list for PBXNativeTarget "PalawanTV" */;
+			buildPhases = (
+				971E00000000000000000074 /* Sources */,
+				971E00000000000000000023 /* Frameworks */,
+				971E00000000000000000075 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = PalawanTV;
+			packageProductDependencies = (
+				971E00000000000000000063 /* PalawanScenery */,
+			);
+			productName = PalawanTV;
+			productReference = 971E0000000000000000001E /* PalawanTV.app */;
+			productType = "com.apple.product-type.application";
+		};
+		971E00000000000000000A11 /* PalawanTVUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 971E00000000000000000A10 /* Build configuration list for PBXNativeTarget "PalawanTVUITests" */;
+			buildPhases = (
+				971E00000000000000000A05 /* Sources */,
+			);
+			buildRules = ();
+			dependencies = (
+				971E00000000000000000A07 /* PBXTargetDependency */,
+			);
+			name = PalawanTVUITests;
+			productName = PalawanTVUITests;
+			productReference = 971E00000000000000000A03 /* PalawanTVUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -178,6 +272,8 @@
 			targets = (
 				971E00000000000000000041 /* Palawan */,
 				971E00000000000000000042 /* palawan-cli */,
+				971E00000000000000000043 /* PalawanTV */,
+				971E00000000000000000A11 /* PalawanTVUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -189,6 +285,14 @@
 			files = (
 				971E00000000000000000006 /* ASSETS.md in Resources */,
 				971E00000000000000000009 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		971E00000000000000000075 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				971E0000000000000000000D /* ASSETS.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -211,6 +315,24 @@
 			buildActionMask = 2147483647;
 			files = (
 				971E00000000000000000005 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		971E00000000000000000074 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				971E0000000000000000000A /* TVApp.swift in Sources */,
+				971E0000000000000000000B /* CoastViewController.swift in Sources */,
+				971E0000000000000000000E /* FrameBenchmark.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		971E00000000000000000A05 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				971E00000000000000000A02 /* RemoteTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -385,6 +507,72 @@
 			};
 			name = Release;
 		};
+		971E00000000000000000096 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Palawan;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.palawan.fellowgeek.tv;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 16.0;
+			};
+			name = Debug;
+		};
+		971E00000000000000000097 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Palawan;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.palawan.fellowgeek.tv;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 16.0;
+			};
+			name = Release;
+		};
+		971E00000000000000000A08 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.palawan.fellowgeek.tv.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				TARGETED_DEVICE_FAMILY = 3;
+				TEST_TARGET_NAME = PalawanTV;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Debug;
+		};
+		971E00000000000000000A09 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.palawan.fellowgeek.tv.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				TARGETED_DEVICE_FAMILY = 3;
+				TEST_TARGET_NAME = PalawanTV;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -415,6 +603,24 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		971E00000000000000000083 /* Build configuration list for PBXNativeTarget "PalawanTV" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				971E00000000000000000096 /* Debug */,
+				971E00000000000000000097 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		971E00000000000000000A10 /* Build configuration list for PBXNativeTarget "PalawanTVUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				971E00000000000000000A08 /* Debug */,
+				971E00000000000000000A09 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -434,6 +640,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 971E00000000000000000060 /* XCLocalSwiftPackageReference "." */;
 			productName = PalawanKit;
+		};
+		971E00000000000000000063 /* PalawanScenery */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 971E00000000000000000060 /* XCLocalSwiftPackageReference "." */;
+			productName = PalawanScenery;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

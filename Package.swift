@@ -3,8 +3,9 @@ import PackageDescription
 
 let package = Package(
     name: "Palawan",
-    platforms: [.macOS(.v13)],
+    platforms: [.macOS(.v13), .tvOS(.v16)],
     products: [
+        .library(name: "PalawanScenery", targets: ["CoastCore", "CoastRenderer"]),
         .library(name: "PalawanKit", targets: ["CoastCore", "CoastRenderer", "CoastCommands"]),
         .executable(name: "Palawan", targets: ["Palawan"]),
         .executable(name: "palawan-cli", targets: ["PalawanCLI"])
