@@ -24,7 +24,7 @@ nav, footer div { display: flex; align-items: center; gap: clamp(15px, 3vw, 44px
 nav a, footer a { font-size: .95rem; text-decoration: none; }
 nav a { padding-block: 8px; }
 nav a[aria-current] { text-decoration: underline; }
-.hero { position: relative; isolation: isolate; min-height: 490px; height: min(75svh, 790px); color: #fffaf0; display: flex; align-items: end; justify-content: space-between; padding: 0 var(--gutter) clamp(35px, 5vw, 78px); gap: 25px; background: #294c49; }
+.hero { overflow: hidden; position: relative; isolation: isolate; min-height: 490px; height: min(75svh, 790px); color: #fffaf0; display: flex; align-items: end; justify-content: space-between; padding: 0 var(--gutter) clamp(35px, 5vw, 78px); gap: 25px; background: #294c49; }
 .scenery, .hero::after { position: absolute; inset: 0; width: 100%; height: 100%; }
 .scenery { object-fit: cover; object-position: center 53%; z-index: -2; }
 .hero::after { content: ""; z-index: -1; background: linear-gradient(0deg, rgb(5 27 27 / .80), transparent 75%), linear-gradient(90deg, rgb(4 25 25 / .25), transparent 60%); }
@@ -68,4 +68,26 @@ footer .brand span { color: #c7ab80; }
   .policy img { height: 170px; object-position: center 48%; }
   footer { align-items: start; flex-wrap: wrap; }
   footer div { flex-wrap: wrap; }
+}
+
+.scenery.drifting {
+  animation: coast-drift 10s linear both;
+  transform-origin: 38% 56%;
+}
+.scenery.arriving { animation: coast-drift 10s linear both, coast-dissolve 1.3s ease-out both; }
+.hero[data-paused] .scenery { animation-play-state: paused, running; }
+@keyframes coast-drift {
+  from { transform: scale(1.015); }
+  to { transform: translate(-.6%, .25%) scale(1.06); }
+}
+@keyframes coast-dissolve {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scenery.drifting, .scenery.arriving { animation: none; }
+}
+@media (max-width: 420px) {
+  .coast-picker, .arrows { gap: 6px; }
+  .scene-name { font-size: 18px; white-space: normal; }
 }
