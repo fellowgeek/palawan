@@ -10,7 +10,6 @@
 		971E00000000000000000001 /* DesktopApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000011 /* DesktopApp.swift */; };
 		971E00000000000000000002 /* SaveImageMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000012 /* SaveImageMenu.swift */; };
 		971E00000000000000000003 /* WallpaperDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000013 /* WallpaperDisplay.swift */; };
-		971E00000000000000000E01 /* MovieWallpaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000E02 /* MovieWallpaper.swift */; };
 		971E00000000000000000004 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000014 /* main.swift */; };
 		971E00000000000000000005 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000015 /* main.swift */; };
 		971E00000000000000000006 /* ASSETS.md in Resources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000017 /* ASSETS.md */; };
@@ -25,16 +24,26 @@
 		971E00000000000000000A02 /* RemoteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000A01 /* RemoteTests.swift */; };
 		971E00000000000000000B01 /* CoastMovieView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000B02 /* CoastMovieView.swift */; };
 		971E00000000000000000B03 /* CoastGenerationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000B04 /* CoastGenerationView.swift */; };
+		971E00000000000000000C01 /* TVAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000C02 /* TVAssets.xcassets */; };
 		971E00000000000000000D01 /* ClockOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000D02 /* ClockOverlay.swift */; };
 		971E00000000000000000D03 /* ClockSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000D04 /* ClockSettings.swift */; };
-		971E00000000000000000C01 /* TVAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000C02 /* TVAssets.xcassets */; };
+		971E00000000000000000E01 /* MovieWallpaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 971E00000000000000000E02 /* MovieWallpaper.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		971E00000000000000000A06 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 971E00000000000000000050 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 971E00000000000000000043;
+			remoteInfo = PalawanTV;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		971E00000000000000000011 /* DesktopApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopApp.swift; sourceTree = "<group>"; };
 		971E00000000000000000012 /* SaveImageMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaveImageMenu.swift; sourceTree = "<group>"; };
 		971E00000000000000000013 /* WallpaperDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperDisplay.swift; sourceTree = "<group>"; };
-		971E00000000000000000E02 /* MovieWallpaper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovieWallpaper.swift; sourceTree = "<group>"; };
 		971E00000000000000000014 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		971E00000000000000000015 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		971E00000000000000000016 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -45,15 +54,16 @@
 		971E0000000000000000001B /* DesktopSigning.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = DesktopSigning.xcconfig; sourceTree = "<group>"; };
 		971E0000000000000000001C /* TVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVApp.swift; sourceTree = "<group>"; };
 		971E0000000000000000001D /* CoastViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoastViewController.swift; sourceTree = "<group>"; };
-		971E0000000000000000001F /* FrameBenchmark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameBenchmark.swift; sourceTree = "<group>"; };
 		971E0000000000000000001E /* PalawanTV.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PalawanTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		971E0000000000000000001F /* FrameBenchmark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameBenchmark.swift; sourceTree = "<group>"; };
 		971E00000000000000000A01 /* RemoteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteTests.swift; sourceTree = "<group>"; };
 		971E00000000000000000A03 /* PalawanTVUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PalawanTVUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		971E00000000000000000B02 /* CoastMovieView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoastMovieView.swift; sourceTree = "<group>"; };
 		971E00000000000000000B04 /* CoastGenerationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoastGenerationView.swift; sourceTree = "<group>"; };
+		971E00000000000000000C02 /* TVAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = TVAssets.xcassets; sourceTree = "<group>"; };
 		971E00000000000000000D02 /* ClockOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockOverlay.swift; sourceTree = "<group>"; };
 		971E00000000000000000D04 /* ClockSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockSettings.swift; sourceTree = "<group>"; };
-		971E00000000000000000C02 /* TVAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = TVAssets.xcassets; sourceTree = "<group>"; };
+		971E00000000000000000E02 /* MovieWallpaper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovieWallpaper.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -172,24 +182,6 @@
 		};
 /* End PBXGroup section */
 
-/* Begin PBXContainerItemProxy section */
-		971E00000000000000000A06 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 971E00000000000000000050 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 971E00000000000000000043;
-			remoteInfo = PalawanTV;
-		};
-/* End PBXContainerItemProxy section */
-
-/* Begin PBXTargetDependency section */
-		971E00000000000000000A07 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 971E00000000000000000043 /* PalawanTV */;
-			targetProxy = 971E00000000000000000A06 /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
-
 /* Begin PBXNativeTarget section */
 		971E00000000000000000041 /* Palawan */ = {
 			isa = PBXNativeTarget;
@@ -238,8 +230,10 @@
 				971E00000000000000000023 /* Frameworks */,
 				971E00000000000000000075 /* Resources */,
 			);
-			buildRules = ();
-			dependencies = ();
+			buildRules = (
+			);
+			dependencies = (
+			);
 			name = PalawanTV;
 			packageProductDependencies = (
 				971E00000000000000000063 /* PalawanScenery */,
@@ -254,7 +248,8 @@
 			buildPhases = (
 				971E00000000000000000A05 /* Sources */,
 			);
-			buildRules = ();
+			buildRules = (
+			);
 			dependencies = (
 				971E00000000000000000A07 /* PBXTargetDependency */,
 			);
@@ -361,6 +356,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		971E00000000000000000A07 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 971E00000000000000000043 /* PalawanTV */;
+			targetProxy = 971E00000000000000000A06 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		971E00000000000000000090 /* Debug */ = {
@@ -537,8 +540,10 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = Coast;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 7D4344PZ7V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Palawan;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.palawan.fellowgeek.tv;
@@ -556,8 +561,10 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = Coast;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 7D4344PZ7V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Palawan;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.palawan.fellowgeek.tv;
