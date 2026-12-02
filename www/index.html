@@ -14,14 +14,16 @@
 <header class="mast"><a class="brand" href="./">Palawan<span aria-hidden="true">.</span></a><nav aria-label="Main"><a href="#app">The app</a><a href="privacy.html">Privacy</a><a href="#contact">Contact</a></nav></header>
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
-    <img id="coast-image" class="scenery" src="assets/karst-lagoon.webp" alt="Sunlit limestone towers rising from a clear lagoon beside a sandy beach." fetchpriority="high">
+    <img id="coast-image" class="scenery" src="assets/coasts/karst-lagoon-1600.webp"
+      srcset="assets/coasts/karst-lagoon-1600.webp 1600w, assets/coasts/karst-lagoon-2560.webp 2560w, assets/coasts/karst-lagoon-3840.webp 3840w"
+      sizes="(max-width: 720px) max(100vw, min(135svh, 1316px), 836px), 100vw" alt="Sunlit limestone towers rising from a clear lagoon beside a sandy beach." fetchpriority="high">
     <div class="hero-copy">
       <h1 id="hero-title">A coast of<br><em>your own.</em></h1>
       <p>Quiet island scenery, generated on your Apple TV or Mac.</p>
     </div>
     <div class="coast-picker">
-      <span class="scene-name" aria-live="polite" id="coast-name">Karst lagoon</span>
-      <div class="arrows" hidden><button id="prev" aria-label="Previous coastline">←</button><button id="next" aria-label="Next coastline">→</button></div>
+      <span class="scene-name" aria-live="off" id="coast-name">Karst lagoon</span>
+      <div class="arrows" hidden><button id="playback" aria-label="Pause slideshow">Ⅱ</button><button id="prev" aria-label="Previous coastline">←</button><button id="next" aria-label="Next coastline">→</button></div>
     </div>
   </section>
   <section id="app" class="feature">
