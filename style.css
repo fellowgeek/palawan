@@ -91,3 +91,10 @@ footer .brand span { color: #c7ab80; }
   .coast-picker, .arrows { gap: 6px; }
   .scene-name { font-size: 18px; white-space: normal; }
 }
+
+.github-link { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 50%; }
+.github-link:hover { background: #e5e8dc; }
+@media (max-width: 420px) {
+  .mast { flex-wrap: wrap; gap: 4px 12px; }
+  .mast nav { gap: 10px; }
+}
