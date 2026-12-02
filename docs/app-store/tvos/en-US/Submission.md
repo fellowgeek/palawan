@@ -41,7 +41,11 @@ All scenery assets ship with the app. Generation and playback work offline.
 
 ### Apple TV privacy policy text
 
-Palawan generates and plays its scenery on your Apple TV. The app stores the current landscape, playback movie, resolution choice, and clock preferences on the device. Palawan does not collect personal information, send usage analytics, track you, or share your information with third parties. Deleting the app removes its locally stored data.
+Palawan works offline. You can use it without an account. The app does not collect, store, or transmit personal information, track your activity, or sell or share your data. There are no ads or analytics.
+
+Your Apple TV keeps the current coast, its playback movie, and your resolution and clock preferences so you can return to the same view. These stay on the device. Deleting the app removes its local data.
+
+If you choose to email support, we use your address and message to respond to your request. For support or privacy questions, contact plawan@uberpub.com.
 
 ## Media to upload
 
@@ -56,4 +60,4 @@ The preview and screenshots were captured from the tvOS Release app on an Apple 
 
 ## Publisher details to complete
 
-Supply the public support page with contact information, the public privacy policy URL, and the App Review contact’s name, email, and phone number. Confirm the copyright holder, select pricing and territories, and complete the account’s age-rating and compliance questionnaires. For the content-rights question, the build includes third-party scans and photographs released under CC0. The project asset inventory names each source and creator. [Asset inventory](../../../../ASSETS.md) · [Apple version fields](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/) · [Apple privacy fields](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/)
+After enabling GitHub Pages, verify the [support page](https://fellowgeek.github.io/palawan/#contact) and [privacy policy](https://fellowgeek.github.io/palawan/privacy.html), then use those URLs in App Store Connect. Supply the App Review contact’s name, email, and phone number. Confirm the copyright holder, select pricing and territories, and complete the account’s age-rating and compliance questionnaires. For the content-rights question, the build includes third-party scans and photographs released under CC0. The project asset inventory names each source and creator. [Asset inventory](../../../../ASSETS.md) · [Apple version fields](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/) · [Apple privacy fields](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/)
